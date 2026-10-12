@@ -151,8 +151,37 @@ pub fn install_fonts(ctx: &egui::Context) {
             }
         }
     }
+    apply_user_fonts(&mut fonts, &[("regular", FontFamily::Proportional), ("medium", FontFamily::Name("medium".into())), ("semibold", FontFamily::Name("semibold".into()))]);
     // Symbols and emoji fall back to egui's defaults (kept in the families).
     ctx.set_fonts(fonts);
+}
+
+/// Interface faces the user chose, read at runtime from `~/.config/craft-ui-fonts/` (or
+/// `$XDG_CONFIG_HOME/craft-ui-fonts/`, shared by the Crafting Apps): `<slot>.ttf` for each
+/// slot, each optional (symlinks work); never embedded. `CRAFT_UI_FONTS=0` turns them off.
+/// Each face goes first in its families; the existing stack stays behind it for missing glyphs.
+fn apply_user_fonts(fonts: &mut FontDefinitions, slots: &[(&str, FontFamily)]) {
+    if std::env::var_os("CRAFT_UI_FONTS").is_some_and(|v| v == "0") {
+        return;
+    }
+    let Some(base) = std::env::var_os("XDG_CONFIG_HOME").map(std::path::PathBuf::from).or_else(|| std::env::var_os("HOME").map(|h| std::path::Path::new(&h).join(".config"))) else {
+        return;
+    };
+    let dir = base.join("craft-ui-fonts");
+    for (slot, family) in slots {
+        let path = dir.join(format!("{slot}.ttf"));
+        let Ok(meta) = std::fs::metadata(&path) else { continue };
+        if !meta.is_file() || meta.len() > 32 << 20 {
+            continue;
+        }
+        let Ok(bytes) = std::fs::read(&path) else { continue };
+        let name = format!("user-{slot}");
+        if !fonts.font_data.contains_key(&name) {
+            log::info!("interface font {slot}: {}", path.display());
+            fonts.font_data.insert(name.clone(), Arc::new(FontData::from_owned(bytes)));
+        }
+        fonts.families.entry(family.clone()).or_default().insert(0, name);
+    }
 }
 
 pub fn medium(size: f32) -> FontId {
