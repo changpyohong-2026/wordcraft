@@ -49,9 +49,11 @@ impl Previews {
                 ui.painter().rect_filled(r, 3.0, t.hover);
             }
             let tex = tex.or_else(|| {
+                // Read the time before taking the context's write lock: `ui.input` inside
+                // `data_mut` locks the same context again and deadlocks the UI thread.
+                let now = ui.input(|i| i.time);
                 let n = ui.ctx().data_mut(|d| {
                     let c = d.get_temp_mut_or_default::<(f64, u32)>(egui::Id::new("font_preview_budget"));
-                    let now = ui.input(|i| i.time);
                     if c.0 != now {
                         *c = (now, 0);
                     }
