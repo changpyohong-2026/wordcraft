@@ -75,15 +75,17 @@ fn save_prefs(app: &WordApp) {
 }
 
 fn services() -> Services {
+    // Filter names in the interface language (set by the UI every frame).
+    use wordcraft_ui_egui::i18n::t;
     Services {
         pick_open: Some(Box::new(|purpose: &str| {
             let d = rfd::FileDialog::new();
             let d = if purpose == "picture" {
-                d.add_filter("Pictures", &["png", "jpg", "jpeg", "gif", "webp", "bmp"])
+                d.add_filter(t("Pictures"), &["png", "jpg", "jpeg", "gif", "webp", "bmp"])
             } else {
-                d.add_filter("Documents", &["docx", "docm", "dotx", "odt", "rtf", "txt", "md", "html", "htm", "json"])
-                    .add_filter("Word document", &["docx"])
-                    .add_filter("All files", &["*"])
+                d.add_filter(t("Documents"), &["docx", "docm", "dotx", "odt", "rtf", "txt", "md", "html", "htm", "json"])
+                    .add_filter(t("Word document"), &["docx"])
+                    .add_filter(t("All files"), &["*"])
             };
             d.pick_file().map(|p| p.to_string_lossy().to_string())
         })),

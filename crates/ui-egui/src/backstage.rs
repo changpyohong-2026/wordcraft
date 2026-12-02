@@ -72,7 +72,13 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
                     if resp.hovered() {
                         ui.painter().rect_filled(r, 0.0, egui::Color32::from_white_alpha(26));
                     }
-                    ui.painter().text(pos2(r.min.x + 22.0, r.center().y), Align2::LEFT_CENTER, tl(label), regular(13.0), egui::Color32::WHITE);
+                    ui.painter().text(
+                        pos2(r.min.x + 22.0, r.center().y),
+                        Align2::LEFT_CENTER,
+                        crate::i18n::t_ctx("backstage", label),
+                        regular(13.0),
+                        egui::Color32::WHITE,
+                    );
                     if resp.clicked() {
                         if id == "discord" {
                             let _ = app.run("ui.discord", json!({}));

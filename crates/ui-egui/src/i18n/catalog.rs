@@ -182,7 +182,6 @@ impl Catalog {
         self.plain.get(s).map(String::as_str)
     }
 
-    #[allow(dead_code)]
     pub fn contextual(&self, ctx: &str, s: &str) -> Option<&str> {
         self.contextual.get(&format!("{ctx}\u{1}{s}")).map(String::as_str)
     }

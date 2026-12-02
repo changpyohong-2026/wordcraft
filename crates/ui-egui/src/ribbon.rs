@@ -127,6 +127,16 @@ fn stack(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
     });
 }
 
+/// A menu item whose label is data, not interface text (shown untranslated).
+fn mi_text(ui: &mut Ui, app: &mut WordApp, text: &str, id: &str, params: Value) {
+    let sc = crate::widgets::shortcut_text(app, id);
+    let enabled = crate::widgets::enabled(app, id);
+    if ui.add_enabled(enabled, egui::Button::new(text).shortcut_text(sc).min_size(vec2(200.0, 0.0))).clicked() {
+        let _ = app.run(id, params);
+        ui.close();
+    }
+}
+
 fn mi(ui: &mut Ui, app: &mut WordApp, label: &str, id: &str, params: Value) {
     let sc = crate::widgets::shortcut_text(app, id);
     let enabled = crate::widgets::enabled(app, id);
@@ -209,7 +219,7 @@ fn home(app: &mut WordApp, ui: &mut Ui) {
                         ("Wave", "wave"),
                         ("Words only", "words"),
                     ] {
-                        mi(ui, app, l, "format.underline", json!({"style": s}));
+                        mi(ui, app, crate::i18n::t_ctx("underline", l), "format.underline", json!({"style": s}));
                     }
                 });
                 small(ui, app, "strike", None, "Strikethrough", "format.strikethrough", json!({}), flag("strike"));
@@ -544,7 +554,7 @@ fn design(app: &mut WordApp, ui: &mut Ui) {
                     ("Relaxed", "relaxed"),
                     ("Double", "double"),
                 ] {
-                    mi(ui, app, l, "design.paragraphSpacing", json!({"value": v}));
+                    mi(ui, app, crate::i18n::t_ctx("paragraph spacing", l), "design.paragraphSpacing", json!({"value": v}));
                 }
             });
             small(ui, app, "effectsDesign", Some("Effects"), "Effects", "design.effects", json!({}), false);
@@ -553,8 +563,9 @@ fn design(app: &mut WordApp, ui: &mut Ui) {
     });
     group(ui, "Page Background", None, app, |ui, app| {
         menu_button(ui, app, "watermark", Some("Watermark"), "Watermark", true, |ui, app| {
+            // Shown as they are: each item is the text the watermark gets.
             for w in ["DRAFT", "CONFIDENTIAL", "DO NOT COPY", "SAMPLE", "ASAP", "URGENT"] {
-                mi(ui, app, w, "design.watermark", json!({"text": w}));
+                mi_text(ui, app, w, "design.watermark", json!({"text": w}));
             }
             ui.separator();
             mi(ui, app, "Custom Watermark…", "ui.dialog", json!({"name": "watermark"}));
@@ -586,7 +597,7 @@ fn layout(app: &mut WordApp, ui: &mut Ui) {
                 ("Mirrored", "mirrored"),
                 ("Office 2003 Default", "office2003"),
             ] {
-                mi(ui, app, l, "layout.margins", json!({"preset": k}));
+                mi(ui, app, crate::i18n::t_ctx("margins", l), "layout.margins", json!({"preset": k}));
             }
             mi(ui, app, "Custom Margins…", "ui.dialog", json!({"name": "pageSetup"}));
         });

@@ -58,6 +58,7 @@
 	All Caps	모두 대문자
 	All caps	모두 대문자
 	All done. We made {n} replacements.	모두 완료되었습니다. {n}개 항목을 바꾸었습니다.
+	All files	모든 파일
 	All Markup	모든 변경 내용
 	Alt Text	대체 텍스트
 	Apply Character Style	문자 스타일 적용
@@ -235,6 +236,7 @@
 	Document Text	문서 텍스트
 	Document Title	문서 제목
 	Document1	문서1
+	Documents	문서
 	Documents you open will show up here.	열어 본 문서가 여기에 표시됩니다.
 	Don't Save	저장 안 함
 	Dot-dash	일점쇄선
@@ -862,6 +864,7 @@
 	Wildcards (regex)	와일드카드 (정규식)
 	Window	창
 	Word Count	단어 수
+	Word document	Word 문서
 	Word document (*.docx)	Word 문서 (*.docx)
 	Word Left	이전 단어로 이동
 	Word Right	다음 단어로 이동
@@ -891,3 +894,8 @@
 	➕ New comment	➕ 새 메모
 	📂  Browse…	📂  찾아보기…
 @msg	Exported {path}	{path}(으)로 내보냄
+backstage	About	프로그램 정보
+margins	Moderate	중간
+paragraph spacing	Double	두 배
+paragraph spacing	Open	넓게
+underline	Thick	굵은 선

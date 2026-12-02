@@ -146,6 +146,19 @@ pub fn tr(lang: Lang, s: &str) -> &str {
     hit.unwrap_or(s)
 }
 
+/// Like [`t`], for an English word that needs a different translation in one place (`context`
+/// column of the catalog): `Open` in the paragraph-spacing list is not `Open` a file.
+pub fn t_ctx<'a>(context: &str, s: &'a str) -> &'a str {
+    let lang = current();
+    match lang.catalog().contextual(context, s) {
+        Some(tr) => {
+            record(lang, s, true);
+            tr
+        }
+        None => tr(lang, s),
+    }
+}
+
 /// A command label: the `@id` row for `id`, else the translation of the English `label`.
 pub fn t_id<'a>(id: &str, label: &'a str) -> &'a str {
     let lang = current();
@@ -247,6 +260,9 @@ mod tests {
         assert_eq!(tr(ko, "Insert"), "삽입");
         assert_eq!(tr(Lang::EN, "Home"), "Home");
         assert_eq!(tr(ko, "No such string here"), "No such string here");
+        // A word with two meanings: the context row wins where it is asked for.
+        assert_eq!(tr(ko, "Open"), "열기");
+        assert_eq!(ko.catalog().contextual("paragraph spacing", "Open"), Some("넓게"));
     }
 
     #[test]
