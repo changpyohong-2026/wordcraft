@@ -880,6 +880,9 @@
 	Zoom Out	축소
 	{cols}x{rows} Table	{cols}x{rows} 표
 	{key}+Click to follow link	{key}+클릭하여 링크 열기
+	{name} — set your name in File › Options	{name} — 파일 › 옵션에서 이름을 설정하세요
+	{n} contributors · {c} commits	기여자 {n}명 · 커밋 {c}개
+	{n} results	결과 {n}개
 	{n} words	{n}단어
 	{sel} of {n} words	{n}단어 중 {sel}단어
 	{title} settings	{title} 설정
