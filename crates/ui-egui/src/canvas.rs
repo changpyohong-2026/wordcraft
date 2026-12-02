@@ -314,7 +314,10 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
     });
     let (resp, rects) = out.inner;
     // Focus: the canvas takes keyboard focus on click and keeps Tab/arrows.
-    if resp.clicked() || resp.drag_started() || app.canvas.want_focus {
+    // `clicked()` is also true for Space/Enter on a focused widget (egui's keyboard "fake click");
+    // re-requesting focus then interrupts the IME, which recreates the input context and drops
+    // the input method's Hangul/English state. So only a real pointer click counts here.
+    if resp.clicked_by(egui::PointerButton::Primary) || resp.drag_started() || app.canvas.want_focus {
         resp.request_focus();
         app.canvas.want_focus = false;
     }
