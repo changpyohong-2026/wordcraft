@@ -308,15 +308,9 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
             // IME candidate window placement.
             let cr = Rect::from_min_max(pos2(x, y0), pos2(x + 1.0, y1));
             app.canvas.ime_rect = Some(cr);
-            if focused && !app.canvas.ime_preedit.is_empty() {
-                // The interface families end in a Hangul (CJK) face (`theme::install_fonts`), so a
-                // composition shows its jamo/syllables, not boxes. The size is clamped: a huge line
-                // at high zoom would otherwise ask egui's glyph atlas for an oversized glyph
-                // (upstream #3624).
-                let size = preedit_font_size(c.height * geo.scale);
-                let g = painter.text(pos2(x, y1), egui::Align2::LEFT_BOTTOM, &app.canvas.ime_preedit, regular(size), t.caret);
-                painter.line_segment([pos2(g.min.x, g.max.y), pos2(g.max.x, g.max.y)], Stroke::new(1.0, t.caret));
-            }
+            // Local: the in-progress composition is not drawn over the caret (user request
+            // 2026-12-02: its interface-font size did not match the document text). Committed
+            // syllables appear as normal document text.
         }
         // Keep the input method enabled on every frame the canvas has the keyboard, also when the
         // caret isn't laid out this frame: a frame without `ime` output makes egui-winit call
