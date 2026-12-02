@@ -708,7 +708,11 @@ fn body(app: &mut WordApp, ui: &mut Ui, d: &mut Dialog) -> bool {
         }
         Dialog::Commands { query } => {
             let r = ui.add(egui::TextEdit::singleline(query).hint_text("Type a command, e.g. \"insert table\"").desired_width(380.0));
-            r.request_focus();
+            // Only when it lacks the keyboard: `request_focus` every frame resets the input method
+            // every frame (on X11, a new XIM context each time; upstream #3190).
+            if !r.has_focus() {
+                r.request_focus();
+            }
             let q = query.to_lowercase();
             let reg = app.session.registry.clone();
             let mut hits: Vec<&wordcraft_engine::CommandSpec> = reg

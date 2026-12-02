@@ -35,6 +35,8 @@ pub struct CanvasState {
     pub focused: bool,
     pub render_ms: f64,
     pub ime_preedit: String,
+    /// Screen rect of the caret last laid out (where the input method's window goes).
+    pub ime_rect: Option<Rect>,
     pub want_focus: bool,
     pub context_issue: Option<serde_json::Value>,
     pub context_synonyms: Option<serde_json::Value>,
@@ -57,6 +59,7 @@ impl Default for CanvasState {
             focused: false,
             render_ms: 0.0,
             ime_preedit: String::new(),
+            ime_rect: None,
             want_focus: true,
             context_issue: None,
             context_synonyms: None,
@@ -299,16 +302,26 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
             }
             // IME candidate window placement.
             let cr = Rect::from_min_max(pos2(x, y0), pos2(x + 1.0, y1));
-            if focused {
-                ui.ctx().output_mut(|o| {
-                    o.ime =
-                        Some(egui::output::IMEOutput { rect: cr, cursor_rect: cr, purpose: Default::default(), should_interrupt_composition: false });
-                });
-            }
-            if !app.canvas.ime_preedit.is_empty() {
-                let g = painter.text(pos2(x, y1), egui::Align2::LEFT_BOTTOM, &app.canvas.ime_preedit, regular(c.height * geo.scale * 0.8), t.caret);
+            app.canvas.ime_rect = Some(cr);
+            if focused && !app.canvas.ime_preedit.is_empty() {
+                // The interface families end in a Hangul (CJK) face (`theme::install_fonts`), so a
+                // composition shows its jamo/syllables, not boxes. The size is clamped: a huge line
+                // at high zoom would otherwise ask egui's glyph atlas for an oversized glyph
+                // (upstream #3624).
+                let size = preedit_font_size(c.height * geo.scale);
+                let g = painter.text(pos2(x, y1), egui::Align2::LEFT_BOTTOM, &app.canvas.ime_preedit, regular(size), t.caret);
                 painter.line_segment([pos2(g.min.x, g.max.y), pos2(g.max.x, g.max.y)], Stroke::new(1.0, t.caret));
             }
+        }
+        // Keep the input method enabled on every frame the canvas has the keyboard, also when the
+        // caret isn't laid out this frame: a frame without `ime` output makes egui-winit call
+        // `set_ime_allowed(false)` (and `true` again next frame), and on X11 that destroys and
+        // recreates the XIM input context, which can reset fcitx's Hangul state mid-word.
+        if focused {
+            let cr = app.canvas.ime_rect.unwrap_or_else(|| Rect::from_min_size(resp.rect.min, vec2(1.0, 16.0)));
+            ui.ctx().output_mut(|o| {
+                o.ime = Some(egui::output::IMEOutput { rect: cr, cursor_rect: cr, purpose: Default::default(), should_interrupt_composition: false });
+            });
         }
         (resp, rects)
     });
@@ -317,16 +330,23 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
     // `clicked()` is also true for Space/Enter on a focused widget (egui's keyboard "fake click");
     // re-requesting focus then interrupts the IME, which recreates the input context and drops
     // the input method's Hangul/English state. So only a real pointer click counts here.
-    if resp.clicked_by(egui::PointerButton::Primary) || resp.drag_started() || app.canvas.want_focus {
+    // `want_focus` (after a dialog, Backstage or pane) only asks when the canvas lacks the keyboard:
+    // `request_focus` on the focused widget interrupts the input method all the same (upstream #3190).
+    if resp.clicked_by(egui::PointerButton::Primary) || resp.drag_started() || (app.canvas.want_focus && !resp.has_focus()) {
         resp.request_focus();
-        app.canvas.want_focus = false;
     }
+    app.canvas.want_focus = false;
     if resp.has_focus() {
         ui.memory_mut(|m| {
             m.set_focus_lock_filter(resp.id, egui::EventFilter { tab: true, horizontal_arrows: true, vertical_arrows: true, escape: true })
         });
     }
     app.canvas.focused = resp.has_focus();
+    if !app.canvas.focused {
+        // A composition doesn't survive losing the keyboard (the input method ends it); don't keep
+        // drawing a stale one.
+        app.canvas.ime_preedit.clear();
+    }
     mouse(app, ui, &resp, &rects, &layout, geo.scale);
     // Right-click: move the caret there (unless inside the selection), then the context menu.
     if resp.secondary_clicked()
@@ -352,6 +372,13 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
     if let (Some(h), Some(v)) = (hruler, vruler) {
         rulers(app, ui, h, v, &rects, &layout, geo.scale);
     }
+}
+
+/// Font size (points) for drawing an input method's composition over a caret `caret_h` points
+/// tall: 0.8 of it, kept between 6 and 96 so egui's glyph atlas never gets an oversized glyph.
+pub fn preedit_font_size(caret_h: f32) -> f32 {
+    let s = caret_h * 0.8;
+    if s.is_finite() { s.clamp(6.0, 96.0) } else { 12.0 }
 }
 
 /// Comment balloons in the markup area right of each page, joined to their anchors.

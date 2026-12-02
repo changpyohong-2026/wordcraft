@@ -126,9 +126,7 @@ pub fn canvas_events(app: &mut WordApp, ctx: &egui::Context) {
             egui::Event::Ime(egui::ImeEvent::Preedit { text, .. }) => app.canvas.ime_preedit = text,
             egui::Event::Ime(egui::ImeEvent::Commit(text)) => {
                 app.canvas.ime_preedit.clear();
-                if !text.is_empty() {
-                    let _ = app.run("text.insert", json!({"text": text}));
-                }
+                commit(app, &text);
             }
             egui::Event::Paste(t) => {
                 let id = if ctx.input(|i| i.modifiers.shift && i.modifiers.alt) { "edit.pasteText" } else { "edit.paste" };
@@ -156,6 +154,27 @@ pub fn canvas_events(app: &mut WordApp, ctx: &egui::Context) {
             }
             _ => {}
         }
+    }
+}
+
+/// Insert an input method's committed text. On X11, winit reports a key that arrives while it
+/// still thinks a composition is open as a `Commit` of the key's text (`event_processor.rs`,
+/// `lookup_utf8` when `is_composing`), so a commit can carry a control character: a line break
+/// runs Enter's command, other control characters are dropped (as `Event::Text` drops them).
+pub fn commit(app: &mut WordApp, text: &str) {
+    let mut run = String::new();
+    for c in text.chars() {
+        if c == '\r' || c == '\n' {
+            if !run.is_empty() {
+                let _ = app.run("text.insert", json!({"text": std::mem::take(&mut run)}));
+            }
+            dispatch(app, Key::Enter, Modifiers::NONE);
+        } else if !c.is_control() {
+            run.push(c);
+        }
+    }
+    if !run.is_empty() {
+        let _ = app.run("text.insert", json!({"text": run}));
     }
 }
 
