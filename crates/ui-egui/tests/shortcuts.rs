@@ -201,8 +201,13 @@ fn clipboard_events_follow_their_modifiers() {
 fn dialog_and_repeat_shortcuts() {
     let mut h = harness();
     typed(&mut h, "ab");
+    let undo_steps = h.state().session.undo_labels().len();
+    h.state_mut().session.dirty = false;
     press(&mut h, CTRL, Key::H);
     assert_eq!(h.state().dialog.as_ref().map(|d| d.name()), Some("replace"), "Ctrl+H opens Replace");
+    assert!(!h.state().session.dirty, "opening Replace is not an edit");
+    assert_eq!(h.state().session.undo_labels().len(), undo_steps, "no undo step for Ctrl+H");
+    assert_eq!(last(&h), "text.insert", "F4 still repeats the typing");
     h.state_mut().dialog = None;
     h.state_mut().canvas.want_focus = true;
     h.step();
@@ -339,6 +344,30 @@ fn right_click_keeps_a_selection_it_lands_in_and_moves_the_caret_otherwise() {
         assert!(h.query_by_label_contains(label).is_some(), "context menu lacks {label}");
     }
     assert!(h.query_by_label_contains("Wrap Text").is_none(), "no picture items for text");
+    // Cut puts the text on the system clipboard too (Paste Options read it back).
+    let r = h.get_by_label_contains("Cut").rect();
+    let at = r.center();
+    let mut copied = Vec::new();
+    for e in [
+        Event::PointerMoved(at),
+        Event::PointerButton { pos: at, button: PointerButton::Primary, pressed: true, modifiers: Modifiers::NONE },
+        Event::PointerButton { pos: at, button: PointerButton::Primary, pressed: false, modifiers: Modifiers::NONE },
+    ] {
+        h.event(e);
+        h.step();
+        copied.extend(h.output().platform_output.commands.iter().filter_map(|c| match c {
+            egui::OutputCommand::CopyText(t) => Some(t.clone()),
+            _ => None,
+        }));
+    }
+    assert_eq!(copied, vec!["wonderful".to_string()], "menu Cut copies to the system clipboard");
+    assert_eq!(body(&h), "Hello  world");
+    press(&mut h, CTRL, Key::Z);
+    assert_eq!(body(&h), "Hello wonderful world");
+    let (a, b) = (body_pos(&h, 6), body_pos(&h, 15));
+    h.state_mut().session.sel = wordcraft_engine::Selection { anchor: a, focus: b };
+    h.step();
+    right_click(&mut h, inside);
     // Keep Text Only asks for the system clipboard; its text arrives as a Paste event.
     h.get_by_label_contains("Keep Text Only").click();
     h.step();

@@ -200,11 +200,6 @@ fn step(s: &mut Session, dir: i64) -> CmdResult {
 }
 
 fn replace(s: &mut Session, v: &Value) -> CmdResult {
-    // No search text (the Ctrl+H shortcut, a menu): open the Replace dialog, as Find does.
-    if p::str(v, "text").is_none() && p::str(v, "with").is_none() {
-        s.ui_requests.push(json!({"open": "replace"}));
-        return Ok(json!({"remaining": s.find.results.len()}));
-    }
     read_opts(s, v);
     let story = s.sel.focus.story;
     let results = search(s, story)?;

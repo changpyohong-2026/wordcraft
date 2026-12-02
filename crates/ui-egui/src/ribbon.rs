@@ -163,7 +163,10 @@ fn home(app: &mut WordApp, ui: &mut Ui) {
             mi(ui, app, "Merge Formatting", "edit.pasteMerge", json!({}));
         });
         stack(ui, |ui| {
-            small(ui, app, "cut", Some("Cut"), "Cut", "edit.cut", json!({}), false);
+            let r = small(ui, app, "cut", Some("Cut"), "Cut", "edit.cut", json!({}), false);
+            if r.clicked() {
+                ui.ctx().copy_text(app.session.clipboard_text.clone());
+            }
             let r = small(ui, app, "copy", Some("Copy"), "Copy", "edit.copy", json!({}), false);
             if r.clicked() {
                 ui.ctx().copy_text(app.session.clipboard_text.clone());

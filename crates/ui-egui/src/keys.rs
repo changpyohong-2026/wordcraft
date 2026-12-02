@@ -97,6 +97,12 @@ fn dispatch(app: &mut WordApp, key: Key, m: Modifiers) -> bool {
     let Some(name) = key_name(key) else { return false };
     let reg = app.session.registry.clone();
     if let Some(spec) = reg.by_shortcut(&combo(m, name, true)) {
+        // Replace's key opens its dialog; `edit.replace` itself replaces a match (and counts as an
+        // edit: undo step, unsaved mark, F4's last command), so it isn't run from the key.
+        if spec.id == "edit.replace" {
+            let _ = app.run("ui.dialog", json!({"name": "replace"}));
+            return true;
+        }
         let _ = app.run(spec.id, json!({}));
         return true;
     }
