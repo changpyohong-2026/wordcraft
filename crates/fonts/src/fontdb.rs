@@ -372,6 +372,22 @@ pub fn system_font_dirs() -> Vec<std::path::PathBuf> {
     dirs
 }
 
+/// The face in `data` (a font file or collection) to use for `c`: the first face whose family is
+/// one of `prefer` (in that order) and maps `c`, else the first face that maps `c`. Used by the
+/// interface to pick e.g. the Korean face out of a CJK collection. `None` if no face covers `c`.
+pub fn pick_face(data: &[u8], prefer: &[&str], c: char) -> Option<(u32, String)> {
+    let faces = enumerate_faces(data);
+    let maps = |i: u32| skrifa::FontRef::from_index(data, i).is_ok_and(|f| f.charmap().map(c).is_some());
+    for want in prefer {
+        if let Some((i, fam, ..)) = faces.iter().find(|(_, fam, ..)| fam.eq_ignore_ascii_case(want))
+            && maps(*i)
+        {
+            return Some((*i, fam.clone()));
+        }
+    }
+    faces.iter().find(|(i, ..)| maps(*i)).map(|(i, fam, ..)| (*i, fam.clone()))
+}
+
 /// One face found in a font file: index, family, style and (variable fonts) the named instance's
 /// axis settings.
 type Found = (u32, String, String, Vec<([u8; 4], f32)>);

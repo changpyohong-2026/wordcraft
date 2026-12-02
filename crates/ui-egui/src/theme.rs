@@ -151,9 +151,101 @@ pub fn install_fonts(ctx: &egui::Context) {
             }
         }
     }
-    apply_user_fonts(&mut fonts, &[("regular", FontFamily::Proportional), ("medium", FontFamily::Name("medium".into())), ("semibold", FontFamily::Name("semibold".into()))]);
+    apply_user_fonts(
+        &mut fonts,
+        &[("regular", FontFamily::Proportional), ("medium", FontFamily::Name("medium".into())), ("semibold", FontFamily::Name("semibold".into()))],
+    );
+    // Hangul: none of the faces above has it (Inter, Source Sans 3, a user's Latin face), so a
+    // Korean interface, Korean document names and an input method's Hangul composition would be
+    // boxes. A system Korean face goes last in every family: it only draws what nothing before it
+    // can, and it is added whatever `CRAFT_UI_FONTS` says.
+    if let Some((data, path, family)) = hangul_ui_font() {
+        log::info!("interface Hangul fallback: {family} ({}, face {})", path.display(), data.index);
+        fonts.font_data.insert(HANGUL_FONT.into(), data.clone());
+        for fam in [FontFamily::Proportional, FontFamily::Monospace, FontFamily::Name("medium".into()), FontFamily::Name("semibold".into())] {
+            fonts.families.entry(fam).or_default().push(HANGUL_FONT.into());
+        }
+    }
     // Symbols and emoji fall back to egui's defaults (kept in the families).
     ctx.set_fonts(fonts);
+}
+
+/// Name of the Hangul fallback face in egui's font definitions.
+pub const HANGUL_FONT: &str = "hangul-fallback";
+
+/// Families, most wanted first, for the interface's Hangul fallback.
+const HANGUL_FAMILIES: &[&str] = &[
+    "Noto Sans CJK KR",
+    "Noto Sans KR",
+    "Source Han Sans KR",
+    "Malgun Gothic",
+    "Apple SD Gothic Neo",
+    "NanumGothic",
+    "Noto Sans CJK JP",
+    "Noto Sans CJK SC",
+];
+
+/// Font files that may hold a Korean face, in order: the user's `fallback.*` in
+/// `craft-ui-fonts`, then the usual install locations of Noto Sans CJK and the platform faces.
+fn hangul_candidates() -> Vec<std::path::PathBuf> {
+    let mut out: Vec<std::path::PathBuf> = Vec::new();
+    let config = std::env::var_os("XDG_CONFIG_HOME")
+        .map(std::path::PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(|h| std::path::Path::new(&h).join(".config")));
+    if let Some(base) = config {
+        for ext in ["ttc", "otf", "ttf"] {
+            out.push(base.join("craft-ui-fonts").join(format!("fallback.{ext}")));
+        }
+    }
+    for p in [
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/google-noto-cjk/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/opentype/noto-cjk/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/OTF/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/opentype/noto/NotoSansCJKkr-Regular.otf",
+        "/usr/share/fonts/truetype/nanum/NanumGothic.ttf",
+        "/System/Library/Fonts/AppleSDGothicNeo.ttc",
+        "C:\\Windows\\Fonts\\malgun.ttf",
+    ] {
+        out.push(p.into());
+    }
+    // Elsewhere on Linux and the BSDs, ask fontconfig where the Korean face is.
+    #[cfg(all(unix, not(target_os = "macos"), not(target_arch = "wasm32")))]
+    if let Ok(o) = std::process::Command::new("fc-match").args(["-f", "%{file}", "Noto Sans CJK KR:lang=ko"]).output()
+        && o.status.success()
+        && let Ok(p) = String::from_utf8(o.stdout)
+        && !p.trim().is_empty()
+    {
+        out.push(p.trim().into());
+    }
+    out
+}
+
+/// The interface's Hangul fallback face (font data with the face index, file, family), found once
+/// per process; `None` when no installed font has Hangul.
+pub fn hangul_ui_font() -> Option<&'static (Arc<FontData>, std::path::PathBuf, String)> {
+    static FOUND: std::sync::OnceLock<Option<(Arc<FontData>, std::path::PathBuf, String)>> = std::sync::OnceLock::new();
+    FOUND
+        .get_or_init(|| {
+            if cfg!(target_arch = "wasm32") {
+                return None;
+            }
+            for path in hangul_candidates() {
+                let Ok(meta) = std::fs::metadata(&path) else { continue };
+                if !meta.is_file() || meta.len() > 64 << 20 {
+                    continue;
+                }
+                let Ok(bytes) = std::fs::read(&path) else { continue };
+                // '한' (U+D55C): a face that maps it has the Hangul syllables.
+                let Some((index, family)) = wordcraft_fonts::pick_face(&bytes, HANGUL_FAMILIES, '\u{D55C}') else { continue };
+                let mut data = FontData::from_owned(bytes);
+                data.index = index;
+                return Some((Arc::new(data), path, family));
+            }
+            None
+        })
+        .as_ref()
 }
 
 /// Interface faces the user chose, read at runtime from `~/.config/craft-ui-fonts/` (or
@@ -164,7 +256,10 @@ fn apply_user_fonts(fonts: &mut FontDefinitions, slots: &[(&str, FontFamily)]) {
     if std::env::var_os("CRAFT_UI_FONTS").is_some_and(|v| v == "0") {
         return;
     }
-    let Some(base) = std::env::var_os("XDG_CONFIG_HOME").map(std::path::PathBuf::from).or_else(|| std::env::var_os("HOME").map(|h| std::path::Path::new(&h).join(".config"))) else {
+    let Some(base) = std::env::var_os("XDG_CONFIG_HOME")
+        .map(std::path::PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(|h| std::path::Path::new(&h).join(".config")))
+    else {
         return;
     };
     let dir = base.join("craft-ui-fonts");
