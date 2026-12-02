@@ -310,6 +310,17 @@ impl WordApp {
             theme::install_fonts(ctx);
             self.styled = true;
         }
+        // egui's built-in shortcuts collide with the document's: Ctrl+Q would close the window
+        // at once (a saved document without asking), and Ctrl+= / Ctrl+- / Ctrl+0 would scale
+        // the whole interface. The document zoom commands own those keys (`view.zoomIn` …),
+        // and Ctrl+wheel zooms the document (`canvas.rs`). Both options are not persisted by
+        // egui (`serde(skip)`), so they are set every frame.
+        if ctx.options(|o| o.zoom_with_keyboard || !o.quit_shortcuts.is_empty()) {
+            ctx.options_mut(|o| {
+                o.zoom_with_keyboard = false;
+                o.quit_shortcuts.clear();
+            });
+        }
         let dark = self.ui.dark || self.session.view.dark_mode;
         if self.applied_dark != Some(dark) {
             theme::apply(ctx, &if dark { theme::Tokens::dark() } else { theme::Tokens::light() });

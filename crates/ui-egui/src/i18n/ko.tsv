@@ -322,6 +322,7 @@
 	Go To	이동
 	Go to	이동
 	Go To (⌘⌥G)	이동(⌘⌥G)
+	Go To ({key})	이동({key})
 	Good afternoon	좋은 오후입니다
 	Good evening	좋은 저녁입니다
 	Good morning	좋은 아침입니다
@@ -558,6 +559,7 @@
 	Paragraph…	단락…
 	Paste	붙여넣기
 	Paste (⌘V)	붙여넣기(⌘V)
+	Paste ({key})	붙여넣기({key})
 	Paste Formatting	서식 붙여넣기
 	Paste: Keep Text Only	붙여넣기: 텍스트만 유지
 	Paste: Merge Formatting	붙여넣기: 서식 병합
@@ -894,8 +896,20 @@
 	➕ New comment	➕ 새 메모
 	📂  Browse…	📂  찾아보기…
 @msg	Exported {path}	{path}(으)로 내보냄
+	Paste Options:	붙여넣기 옵션:
+	Keep Source Formatting	원본 서식 유지
+	Edit Link…	링크 편집…
+	Open Link	링크 열기
+	Remove Link	링크 제거
 backstage	About	프로그램 정보
 margins	Moderate	중간
 paragraph spacing	Double	두 배
 paragraph spacing	Open	넓게
 underline	Thick	굵은 선
+text wrapping	In Line with Text	텍스트 줄 안
+text wrapping	Square	정사각형
+text wrapping	Tight	빽빽하게
+text wrapping	Through	투과
+text wrapping	Top and Bottom	위/아래
+text wrapping	Behind Text	텍스트 뒤
+text wrapping	In Front of Text	텍스트 앞

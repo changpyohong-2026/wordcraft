@@ -41,6 +41,8 @@ pub struct CanvasState {
     pub want_focus: bool,
     pub context_issue: Option<serde_json::Value>,
     pub context_synonyms: Option<serde_json::Value>,
+    /// A paste chosen in the context menu (command id, time), waiting for the system clipboard.
+    pub paste_as: Option<(&'static str, f64)>,
 }
 
 impl Default for CanvasState {
@@ -64,6 +66,7 @@ impl Default for CanvasState {
             want_focus: true,
             context_issue: None,
             context_synonyms: None,
+            paste_as: None,
         }
     }
 }
@@ -168,6 +171,7 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
         (None, None, full)
     };
     app.canvas.canvas_rect = Some(area);
+    wheel_zoom(app, ui, area);
     let geo = geometry(app, &layout, area.size() - vec2(14.0, 0.0));
     app.canvas.scale = geo.scale;
     let caret = layout.caret_on(&app.session.sel.focus, app.session.page_hint);
@@ -368,11 +372,27 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
     }
     if app.canvas.focused {
         crate::keys::canvas_events(app, ui.ctx());
+    } else {
+        crate::keys::pending_menu_paste(app, ui.ctx());
     }
     let _ = origin;
     if let (Some(h), Some(v)) = (hruler, vruler) {
         rulers(app, ui, h, v, &rects, &layout, geo.scale);
     }
+}
+
+/// Ctrl+mouse wheel (and a touchpad pinch) over the pages zooms the document. egui turns
+/// Ctrl+wheel into `zoom_delta` instead of scrolling (`InputState::zoom_delta`); with
+/// `zoom_with_keyboard` off nothing else reads it. A fit mode (page width, one page) starts from
+/// the scale it gave last frame.
+fn wheel_zoom(app: &mut WordApp, ui: &Ui, area: Rect) {
+    let (delta, hover) = ui.input(|i| (i.zoom_delta(), i.pointer.hover_pos()));
+    if !delta.is_finite() || (delta - 1.0).abs() < 1e-4 || !hover.is_some_and(|p| area.contains(p)) {
+        return;
+    }
+    let base = if app.session.view.fit.is_empty() { app.session.view.zoom } else { app.canvas.scale / PX_PER_PT };
+    let pct = (base * delta * 100.0).clamp(10.0, 500.0);
+    let _ = app.run("view.zoom", json!({"value": pct}));
 }
 
 /// Font size (points) for drawing an input method's composition over a caret `caret_h` points
@@ -793,7 +813,18 @@ fn context_menu(app: &mut WordApp, ui: &mut Ui) {
         }
         ui.close();
     }
-    item(ui, app, "Paste", "edit.paste", json!({}));
+    // Paste Options: the clipboard text comes from the system clipboard (another app's copy too),
+    // a frame later as `Event::Paste`; `keys::take_menu_paste` runs the chosen command with it.
+    ui.label(egui::RichText::new(tl("Paste Options:")).small().weak());
+    for (label, id) in [("Keep Source Formatting", "edit.paste"), ("Merge Formatting", "edit.pasteMerge"), ("Keep Text Only", "edit.pasteText")] {
+        let sc = crate::widgets::shortcut_text(app, id);
+        if ui.add(egui::Button::new(tl(label)).shortcut_text(sc)).clicked() {
+            app.canvas.paste_as = Some((id, crate::now_ms()));
+            app.canvas.want_focus = true;
+            ui.ctx().send_viewport_cmd(egui::ViewportCommand::RequestPaste);
+            ui.close();
+        }
+    }
     ui.separator();
     if let Some(syn) = app.canvas.context_synonyms.clone().and_then(|v| v.as_array().cloned()).filter(|a| !a.is_empty()) {
         ui.menu_button(tl("Synonyms"), |ui| {
@@ -810,9 +841,59 @@ fn context_menu(app: &mut WordApp, ui: &mut Ui) {
             }
         });
     }
+    // A picture or shape at the caret (right-click on it puts the caret beside it).
+    if wordcraft_engine::cmd::objects::selected(&app.session).is_some() {
+        ui.menu_button(tl("Wrap Text"), |ui| {
+            for (label, wrap) in [
+                ("In Line with Text", "inline"),
+                ("Square", "square"),
+                ("Tight", "tight"),
+                ("Through", "through"),
+                ("Top and Bottom", "topAndBottom"),
+                ("Behind Text", "behindText"),
+                ("In Front of Text", "inFrontOfText"),
+            ] {
+                if ui.button(crate::i18n::t_ctx("text wrapping", label)).clicked() {
+                    let _ = app.run("arrange.wrap", json!({"wrap": wrap}));
+                    ui.close();
+                }
+            }
+        });
+        ui.separator();
+    }
     item(ui, app, "Font…", "ui.dialog", json!({"name": "font"}));
     item(ui, app, "Paragraph…", "ui.dialog", json!({"name": "paragraph"}));
-    item(ui, app, "Link…", "ui.dialog", json!({"name": "link"}));
+    item(ui, app, "Bullets", "para.bullets", json!({}));
+    item(ui, app, "Numbering", "para.numbering", json!({}));
+    ui.separator();
+    let caret = app.session.sel.focus.clone();
+    // The character after the caret, or the one before it (a click at a link's end).
+    let link = app
+        .session
+        .doc
+        .para_at(&caret)
+        .and_then(|p| p.props_of_char(caret.off).link.clone().or_else(|| p.props_of_char(caret.off.saturating_sub(1)).link.clone()));
+    if let Some(url) = link {
+        item(ui, app, "Edit Link…", "ui.dialog", json!({"name": "link"}));
+        if ui.button(tl("Open Link")).clicked() {
+            if let Some(name) = url.strip_prefix('#') {
+                let _ = app.run("edit.goto", json!({"bookmark": name}));
+            } else {
+                app.canvas.open_url = Some(url);
+            }
+            ui.close();
+        }
+        if ui.button(tl("Remove Link")).clicked() {
+            // Remove the link from the whole linked text when nothing is selected.
+            if app.session.sel.is_collapsed() {
+                let _ = app.run("select.word", json!({}));
+            }
+            let _ = app.run("insert.removeLink", json!({}));
+            ui.close();
+        }
+    } else {
+        item(ui, app, "Link…", "ui.dialog", json!({"name": "link"}));
+    }
     item(ui, app, "New Comment", "review.newComment", json!({}));
     if app.session.sel.focus.path.cell().is_some() {
         ui.separator();
@@ -823,10 +904,13 @@ fn context_menu(app: &mut WordApp, ui: &mut Ui) {
             item(ui, app, "Insert Columns to the Right", "table.insertColumnRight", json!({}));
         });
         ui.menu_button(tl("Delete"), |ui| {
+            item(ui, app, "Delete Cells", "table.deleteCells", json!({}));
             item(ui, app, "Delete Rows", "table.deleteRow", json!({}));
             item(ui, app, "Delete Columns", "table.deleteColumn", json!({}));
             item(ui, app, "Delete Table", "table.deleteTable", json!({}));
         });
         item(ui, app, "Merge Cells", "table.merge", json!({}));
+        item(ui, app, "Split Cells", "table.split", json!({}));
+        item(ui, app, "Select Table", "table.selectTable", json!({}));
     }
 }

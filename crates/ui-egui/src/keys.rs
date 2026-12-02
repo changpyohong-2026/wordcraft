@@ -36,8 +36,10 @@ pub fn key_name(k: Key) -> Option<&'static str> {
         Key::Num8 => "8",
         Key::Num9 => "9",
         Key::F3 => "F3",
+        Key::F4 => "F4",
         Key::F5 => "F5",
         Key::F7 => "F7",
+        Key::F8 => "F8",
         Key::F9 => "F9",
         Key::F12 => "F12",
         Key::A => "A",
@@ -113,6 +115,13 @@ fn dispatch(app: &mut WordApp, key: Key, m: Modifiers) -> bool {
 pub fn canvas_events(app: &mut WordApp, ctx: &egui::Context) {
     let events = ctx.input(|i| i.events.clone());
     for e in events {
+        // While an input method is composing (Hangul syllable in progress), keys and clipboard
+        // shortcuts belong to it: running a command would act on the text around an unfinished
+        // syllable. Only IME events and text pass until the composition is committed or cleared.
+        let composing = !app.canvas.ime_preedit.is_empty();
+        if composing && matches!(e, egui::Event::Key { .. } | egui::Event::Paste(_) | egui::Event::Copy | egui::Event::Cut) {
+            continue;
+        }
         match e {
             egui::Event::Text(t) => {
                 let m = ctx.input(|i| i.modifiers);
@@ -128,12 +137,28 @@ pub fn canvas_events(app: &mut WordApp, ctx: &egui::Context) {
                 app.canvas.ime_preedit.clear();
                 commit(app, &text);
             }
-            egui::Event::Paste(t) => {
-                let id = if ctx.input(|i| i.modifiers.shift && i.modifiers.alt) { "edit.pasteText" } else { "edit.paste" };
-                let _ = app.run(id, json!({"text": t}));
+            // egui-winit turns Ctrl+V / Ctrl+C / Ctrl+X with any extra Shift or Alt into these
+            // events (no Key event reaches `dispatch`), so the modifiers choose the command here.
+            egui::Event::Paste(ref t) => {
+                let t = t.clone();
+                if let Some(id) = take_menu_paste(app) {
+                    let _ = app.run(id, json!({"text": t}));
+                    continue;
+                }
+                let m = ctx.input(|i| i.modifiers);
+                let _ = match clipboard_command(&e, m) {
+                    Some("edit.pasteFormat") => app.run("edit.pasteFormat", json!({})),
+                    Some(id) => app.run(id, json!({"text": t})),
+                    None => continue,
+                };
             }
             egui::Event::Copy | egui::Event::Cut => {
-                let id = if matches!(e, egui::Event::Cut) { "edit.cut" } else { "edit.copy" };
+                let m = ctx.input(|i| i.modifiers);
+                let Some(id) = clipboard_command(&e, m) else { continue };
+                if id == "edit.copyFormat" {
+                    let _ = app.run(id, json!({}));
+                    continue;
+                }
                 if let Ok(r) = app.run(id, json!({}))
                     && let Some(t) = r.get("text").and_then(Value::as_str)
                     && !t.is_empty()
@@ -155,6 +180,47 @@ pub fn canvas_events(app: &mut WordApp, ctx: &egui::Context) {
             _ => {}
         }
     }
+}
+
+/// How long a paste asked for from the context menu waits for the system clipboard (ms).
+const MENU_PASTE_MS: f64 = 1500.0;
+
+/// The context menu's paste command (`edit.paste`, `edit.pasteMerge`, `edit.pasteText`), if one
+/// was chosen recently: the menu asks the backend for the system clipboard
+/// (`ViewportCommand::RequestPaste`), which arrives as an `Event::Paste` a frame later.
+fn take_menu_paste(app: &mut WordApp) -> Option<&'static str> {
+    let (id, at) = app.canvas.paste_as.take()?;
+    (crate::now_ms() - at < MENU_PASTE_MS).then_some(id)
+}
+
+/// A context-menu paste whose clipboard text arrives while the canvas doesn't have the keyboard.
+pub fn pending_menu_paste(app: &mut WordApp, ctx: &egui::Context) {
+    if app.canvas.paste_as.is_none() {
+        return;
+    }
+    let pasted = ctx.input(|i| i.events.iter().find_map(|e| if let egui::Event::Paste(t) = e { Some(t.clone()) } else { None }));
+    if let Some(t) = pasted
+        && let Some(id) = take_menu_paste(app)
+    {
+        let _ = app.run(id, json!({"text": t}));
+    } else if app.canvas.paste_as.is_some_and(|(_, at)| crate::now_ms() - at >= MENU_PASTE_MS) {
+        app.canvas.paste_as = None;
+    }
+}
+
+/// The command for a clipboard event given the modifiers held with it:
+/// Ctrl+V paste, Ctrl+Shift+V paste text only, Ctrl+Alt+V paste formatting,
+/// Ctrl+C copy, Ctrl+Shift+C / Ctrl+Alt+C copy formatting, Ctrl+X cut.
+pub fn clipboard_command(e: &egui::Event, m: Modifiers) -> Option<&'static str> {
+    Some(match e {
+        egui::Event::Paste(_) if m.alt && !m.shift => "edit.pasteFormat",
+        egui::Event::Paste(_) if m.shift => "edit.pasteText",
+        egui::Event::Paste(_) => "edit.paste",
+        egui::Event::Copy if m.shift || m.alt => "edit.copyFormat",
+        egui::Event::Copy => "edit.copy",
+        egui::Event::Cut => "edit.cut",
+        _ => return None,
+    })
 }
 
 /// Insert an input method's committed text. On X11, winit reports a key that arrives while it
@@ -186,7 +252,7 @@ pub fn global_shortcuts(app: &mut WordApp, ctx: &egui::Context) {
     let events = ctx.input(|i| i.events.clone());
     for e in events {
         if let egui::Event::Key { key, pressed: true, modifiers, .. } = e
-            && (modifiers.command || matches!(key, Key::F3 | Key::F5 | Key::F7 | Key::F9 | Key::F12))
+            && (modifiers.command || matches!(key, Key::F3 | Key::F4 | Key::F5 | Key::F7 | Key::F8 | Key::F9 | Key::F12))
         {
             dispatch(app, key, modifiers);
         }
