@@ -80,8 +80,7 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("para.addSpaceBefore", "Add Space Before Paragraph", "Home › Paragraph › Line Spacing", |s, _| {
             let has = cur(s).space_before > 0.0;
             fmt(s, &|p| p.space_before = Some(if has { 0.0 } else { 12.0 }))
-        })
-        .key("Mod+0"),
+        }),
         CommandSpec::new("para.removeSpaceAfter", "Remove Space After Paragraph", "Home › Paragraph › Line Spacing", |s, _| {
             let has = cur(s).space_after > 0.0;
             fmt(s, &|p| p.space_after = Some(if has { 0.0 } else { 8.0 }))
