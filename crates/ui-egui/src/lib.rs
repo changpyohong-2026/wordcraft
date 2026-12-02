@@ -11,6 +11,7 @@ pub mod chrome;
 pub mod control;
 pub mod credits;
 pub mod dialogs;
+pub mod i18n;
 pub mod icons;
 pub mod keys;
 pub mod panes;
@@ -55,6 +56,8 @@ pub struct UiState {
     pub dark: bool,
     pub nav_tab: String,
     pub show_discord: bool,
+    /// Interface language: `auto` (the system locale) or a code from `i18n::LANGUAGES`.
+    pub language: String,
 }
 
 impl Default for UiState {
@@ -68,6 +71,7 @@ impl Default for UiState {
             dark: false,
             nav_tab: "headings".into(),
             show_discord: true,
+            language: "auto".into(),
         }
     }
 }
@@ -301,6 +305,7 @@ impl WordApp {
 
     /// Per-frame logic before layout: control requests, screenshots, shortcuts, file drops.
     pub fn logic(&mut self, ctx: &egui::Context) {
+        i18n::set_current(i18n::Lang::from_pref(&self.ui.language));
         if !self.styled {
             theme::install_fonts(ctx);
             self.styled = true;

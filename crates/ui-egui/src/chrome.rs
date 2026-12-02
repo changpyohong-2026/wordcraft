@@ -4,6 +4,7 @@ use egui::{Align2, Rect, Sense, Stroke, Ui, pos2, vec2};
 use serde_json::json;
 use wordcraft_doc::StoryRef;
 
+use crate::i18n::t as tl;
 use crate::theme::{Tokens, medium, regular, semibold};
 use crate::{WordApp, icons};
 
@@ -16,6 +17,7 @@ fn qat_button(ui: &mut Ui, app: &mut WordApp, icon: &str, tip: &str, id: &str, e
     let c = if enabled { t.icon } else { t.text_disabled };
     icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(16.0, 16.0)), icon, c, if enabled { t.accent } else { c });
     let sc = crate::widgets::shortcut_text(app, id);
+    let tip = tl(tip);
     let resp = resp.on_hover_text(if sc.is_empty() { tip.to_string() } else { format!("{tip} ({sc})") });
     if resp.clicked() && enabled {
         let _ = app.run(id, json!({}));
@@ -45,7 +47,7 @@ pub fn title_bar(app: &mut WordApp, ui: &mut Ui) {
                 ui.spacing_mut().item_spacing = vec2(2.0, 0.0);
                 // AutoSave toggle (on when the document has a path).
                 let has_path = app.session.path.is_some();
-                ui.label(egui::RichText::new("AutoSave").font(regular(11.5)).color(t.text_dim));
+                ui.label(egui::RichText::new(tl("AutoSave")).font(regular(11.5)).color(t.text_dim));
                 let (r, resp) = ui.allocate_exact_size(vec2(30.0, 16.0), Sense::click());
                 let on = has_path && app.canvas_autosave();
                 ui.painter().rect(
@@ -57,7 +59,7 @@ pub fn title_bar(app: &mut WordApp, ui: &mut Ui) {
                 );
                 let knob = if on { r.max.x - 8.0 } else { r.min.x + 8.0 };
                 ui.painter().circle_filled(pos2(knob, r.center().y), 5.0, if on { egui::Color32::WHITE } else { t.text_dim });
-                if resp.on_hover_text("AutoSave saves every change to the file (needs a saved document)").clicked() {
+                if resp.on_hover_text(tl("AutoSave saves every change to the file (needs a saved document)")).clicked() {
                     if has_path {
                         app.toggle_autosave();
                     } else {
@@ -68,7 +70,12 @@ pub fn title_bar(app: &mut WordApp, ui: &mut Ui) {
                 qat_button(ui, app, "save", "Save", "file.save", true);
                 let can_undo = app.session.can_undo();
                 let can_redo = app.session.can_redo();
-                qat_button(ui, app, "undo", &format!("Undo {}", app.session.undo_label().unwrap_or("")), "edit.undo", can_undo);
+                // The tip is built here in the interface language (`qat_button` translates it again: a no-op).
+                let undo_tip = match app.session.undo_label() {
+                    Some(l) if !l.is_empty() => crate::i18n::fmt(tl("Undo {action}"), &[("action", tl(l))]),
+                    _ => tl("Undo").to_string(),
+                };
+                qat_button(ui, app, "undo", &undo_tip, "edit.undo", can_undo);
                 qat_button(ui, app, "redo", "Redo", "edit.redo", can_redo);
                 qat_button(ui, app, "more", "Customize Quick Access Toolbar", "ui.dialog", true);
                 qat_end = ui.min_rect().max.x;
@@ -94,8 +101,8 @@ pub fn title_bar(app: &mut WordApp, ui: &mut Ui) {
                             egui::Color32::WHITE,
                             egui::Color32::WHITE,
                         );
-                        ui.painter().text(pos2(r.min.x + 24.0, r.center().y), Align2::LEFT_CENTER, "Discord", medium(11.5), egui::Color32::WHITE);
-                        if resp.on_hover_text("Join the ArtCraft community on Discord").clicked() {
+                        ui.painter().text(pos2(r.min.x + 24.0, r.center().y), Align2::LEFT_CENTER, tl("Discord"), medium(11.5), egui::Color32::WHITE);
+                        if resp.on_hover_text(tl("Join the ArtCraft community on Discord")).clicked() {
                             let _ = app.run("ui.discord", json!({}));
                         }
                         ui.add_space(8.0);
@@ -104,7 +111,13 @@ pub fn title_bar(app: &mut WordApp, ui: &mut Ui) {
                     let (r, resp) = ui.allocate_exact_size(vec2(260.0, 26.0), Sense::click());
                     ui.painter().rect(r, 6.0, if resp.hovered() { t.input } else { t.ribbon }, Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
                     icons::paint(ui.painter(), Rect::from_min_size(r.min + vec2(8.0, 5.0), vec2(16.0, 16.0)), "search", t.text_dim, t.accent);
-                    ui.painter().text(pos2(r.min.x + 30.0, r.center().y), Align2::LEFT_CENTER, "Search commands and help", regular(12.0), t.text_dim);
+                    ui.painter().text(
+                        pos2(r.min.x + 30.0, r.center().y),
+                        Align2::LEFT_CENTER,
+                        tl("Search commands and help"),
+                        regular(12.0),
+                        t.text_dim,
+                    );
                     if resp.clicked() {
                         let _ = app.run("ui.dialog", json!({"name": "commands"}));
                     }
@@ -115,13 +128,13 @@ pub fn title_bar(app: &mut WordApp, ui: &mut Ui) {
             let title = format!(
                 "{} — {}",
                 app.title_stem(),
-                if app.session.dirty {
+                tl(if app.session.dirty {
                     "Edited"
                 } else if app.session.path.is_some() {
                     "Saved"
                 } else {
                     "Not saved"
-                }
+                })
             );
             let g = ui.ctx().fonts_mut(|f| f.layout_no_wrap(title.clone(), semibold(12.5), t.text));
             let w = g.size().x;
@@ -150,30 +163,33 @@ pub fn status_bar(app: &mut WordApp, ui: &mut Ui) {
                 let st = |ui: &mut Ui, s: &str| {
                     ui.add(egui::Label::new(egui::RichText::new(s).font(regular(11.5)).color(t.text_dim)).sense(Sense::click()))
                 };
-                if st(ui, &format!("Page {page} of {}", l.pages.len())).on_hover_text("Go To (⌘⌥G)").clicked() {
+                if st(ui, &crate::i18n::fmt(tl("Page {page} of {pages}"), &[("page", &page.to_string()), ("pages", &l.pages.len().to_string())]))
+                    .on_hover_text(tl("Go To (⌘⌥G)"))
+                    .clicked()
+                {
                     let _ = app.run("ui.dialog", json!({"name": "goto"}));
                 }
                 let words = app.cached_word_count();
                 let wtxt = if app.session.sel.is_collapsed() {
-                    format!("{words} words")
+                    crate::i18n::fmt(tl("{n} words"), &[("n", &words.to_string())])
                 } else {
                     let sw = wordcraft_doc::count_words(&app.session.selected_text());
-                    format!("{sw} of {words} words")
+                    crate::i18n::fmt(tl("{sel} of {n} words"), &[("sel", &sw.to_string()), ("n", &words.to_string())])
                 };
                 if st(ui, &wtxt).clicked() {
                     let _ = app.run("ui.dialog", json!({"name": "wordCount"}));
                 }
                 if app.session.sel.focus.story != StoryRef::Body {
-                    st(ui, "Editing header/footer");
+                    st(ui, tl("Editing header/footer"));
                 }
-                st(ui, "English (United States)");
+                st(ui, tl("English (United States)"));
                 if app.session.doc.settings.track_changes {
-                    st(ui, "Track Changes: On");
+                    st(ui, tl("Track Changes: On"));
                 }
                 if let Some((msg, at)) = &app.status_msg
                     && crate::now_ms() - at < 6000.0
                 {
-                    ui.label(egui::RichText::new(msg).font(regular(11.5)).color(t.accent_text));
+                    ui.label(egui::RichText::new(crate::i18n::msg(msg)).font(regular(11.5)).color(t.accent_text));
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.spacing_mut().item_spacing = vec2(4.0, 0.0);
@@ -212,7 +228,14 @@ pub fn status_bar(app: &mut WordApp, ui: &mut Ui) {
                             ui.painter().rect_filled(r, 3.0, t.hover);
                         }
                         icons::paint(ui.painter(), r.shrink(3.0), icon, t.icon, t.accent);
-                        if resp.on_hover_text(id.trim_start_matches("view.")).clicked() {
+                        if resp
+                            .on_hover_text(tl(match id {
+                                "view.webLayout" => "Web Layout",
+                                "view.printLayout" => "Print Layout",
+                                _ => "Read Mode",
+                            }))
+                            .clicked()
+                        {
                             let _ = app.run(id, json!({}));
                         }
                     }
@@ -222,7 +245,7 @@ pub fn status_bar(app: &mut WordApp, ui: &mut Ui) {
                         ui.painter().rect_filled(r, 3.0, t.hover);
                     }
                     icons::paint(ui.painter(), Rect::from_min_size(r.min + vec2(2.0, 2.0), vec2(16.0, 16.0)), "focus", t.icon, t.accent);
-                    ui.painter().text(pos2(r.min.x + 22.0, r.center().y), Align2::LEFT_CENTER, "Focus", regular(11.5), t.text_dim);
+                    ui.painter().text(pos2(r.min.x + 22.0, r.center().y), Align2::LEFT_CENTER, tl("Focus"), regular(11.5), t.text_dim);
                     if resp.clicked() {
                         let _ = app.run("view.focus", json!({}));
                     }
@@ -238,7 +261,7 @@ fn small_icon(ui: &mut Ui, icon: &str, tip: &str) -> bool {
         ui.painter().rect_filled(r, 3.0, t.hover);
     }
     icons::paint(ui.painter(), r.shrink(3.0), icon, t.icon, t.accent);
-    resp.on_hover_text(tip).clicked()
+    resp.on_hover_text(tl(tip)).clicked()
 }
 
 impl WordApp {

@@ -11,6 +11,7 @@ use wordcraft_doc::{Pos, StoryRef};
 use wordcraft_layout::{DocLayout, Page, Placed};
 
 use crate::WordApp;
+use crate::i18n::t as tl;
 use crate::theme::{Tokens, regular, semibold};
 
 /// Points on screen per document point at 100% (96 px per inch, like a word processor).
@@ -248,7 +249,7 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) {
                         dashed(&painter, pos2(sr.min.x, y), pos2(sr.max.x, y), Stroke::new(1.0, t.accent));
                         let tr = Rect::from_min_size(pos2(sr.min.x + 2.0, if label == "Header" { y } else { y - 18.0 }), vec2(52.0, 18.0));
                         painter.rect_filled(tr, 2.0, t.checked);
-                        painter.text(tr.center(), egui::Align2::CENTER_CENTER, label, regular(11.0), t.accent_text);
+                        painter.text(tr.center(), egui::Align2::CENTER_CENTER, tl(label), regular(11.0), t.accent_text);
                     }
                 }
             }
@@ -419,7 +420,7 @@ fn balloons(app: &mut WordApp, ui: &mut Ui, painter: &egui::Painter, rects: &[Re
         for (ax, ay, id, pos) in list.iter() {
             let Some(c) = app.session.doc.comments.get(id) else { continue };
             let text = app.session.doc.plain_text(StoryRef::Part(c.part));
-            let author = if c.author.is_empty() { "Author".to_string() } else { c.author.clone() };
+            let author = if c.author.is_empty() { tl("Author").to_string() } else { c.author.clone() };
             let ai = authors.iter().position(|a| *a == author).unwrap_or_else(|| {
                 authors.push(author.clone());
                 authors.len() - 1
@@ -578,7 +579,10 @@ fn mouse(app: &mut WordApp, ui: &Ui, resp: &egui::Response, rects: &[Rect], layo
         && let Some(pos) = layout.hit(page, x, y, story)
         && let Some(link) = app.session.doc.para_at(&pos).and_then(|pp| pp.props_of_char(pos.off).link.clone())
     {
-        let tip = format!("{link}\n{}+Click to follow link", if cfg!(target_os = "macos") { "⌘" } else { "Ctrl" });
+        let tip = format!(
+            "{link}\n{}",
+            crate::i18n::fmt(tl("{key}+Click to follow link"), &[("key", if cfg!(target_os = "macos") { "⌘" } else { "Ctrl" })])
+        );
         egui::Tooltip::always_open(ui.ctx().clone(), ui.layer_id(), egui::Id::new("link_tip"), egui::PopupAnchor::Pointer).show(|ui| {
             ui.label(tip);
         });
@@ -753,7 +757,7 @@ fn context_menu(app: &mut WordApp, ui: &mut Ui) {
     let item = |ui: &mut Ui, app: &mut WordApp, label: &str, id: &str, params: serde_json::Value| {
         let sc = crate::widgets::shortcut_text(app, id);
         let on = crate::widgets::enabled(app, id);
-        if ui.add_enabled(on, egui::Button::new(label).shortcut_text(sc)).clicked() {
+        if ui.add_enabled(on, egui::Button::new(tl(label)).shortcut_text(sc)).clicked() {
             let _ = app.run(id, params);
             ui.close();
         }
@@ -766,7 +770,7 @@ fn context_menu(app: &mut WordApp, ui: &mut Ui) {
             .unwrap_or_default();
         ui.label(egui::RichText::new(issue.get("message").and_then(|m| m.as_str()).unwrap_or("")).small().weak());
         if sugg.is_empty() {
-            ui.label(egui::RichText::new("(no suggestions)").italics());
+            ui.label(egui::RichText::new(tl("(no suggestions)")).italics());
         }
         for sgt in sugg {
             if ui.button(egui::RichText::new(&sgt).strong()).clicked() {
@@ -781,7 +785,7 @@ fn context_menu(app: &mut WordApp, ui: &mut Ui) {
         ui.separator();
     }
     item(ui, app, "Cut", "edit.cut", json!({}));
-    if ui.add(egui::Button::new("Copy").shortcut_text(crate::widgets::shortcut_text(app, "edit.copy"))).clicked() {
+    if ui.add(egui::Button::new(tl("Copy")).shortcut_text(crate::widgets::shortcut_text(app, "edit.copy"))).clicked() {
         if let Ok(r) = app.run("edit.copy", json!({}))
             && let Some(t) = r.get("text").and_then(|t| t.as_str())
         {
@@ -792,7 +796,7 @@ fn context_menu(app: &mut WordApp, ui: &mut Ui) {
     item(ui, app, "Paste", "edit.paste", json!({}));
     ui.separator();
     if let Some(syn) = app.canvas.context_synonyms.clone().and_then(|v| v.as_array().cloned()).filter(|a| !a.is_empty()) {
-        ui.menu_button("Synonyms", |ui| {
+        ui.menu_button(tl("Synonyms"), |ui| {
             for w in syn.iter().filter_map(|x| x.as_str()) {
                 if ui.button(w).clicked() {
                     let _ = app.run("select.word", json!({}));
@@ -812,13 +816,13 @@ fn context_menu(app: &mut WordApp, ui: &mut Ui) {
     item(ui, app, "New Comment", "review.newComment", json!({}));
     if app.session.sel.focus.path.cell().is_some() {
         ui.separator();
-        ui.menu_button("Insert", |ui| {
+        ui.menu_button(tl("Insert"), |ui| {
             item(ui, app, "Insert Rows Above", "table.insertRowAbove", json!({}));
             item(ui, app, "Insert Rows Below", "table.insertRowBelow", json!({}));
             item(ui, app, "Insert Columns to the Left", "table.insertColumnLeft", json!({}));
             item(ui, app, "Insert Columns to the Right", "table.insertColumnRight", json!({}));
         });
-        ui.menu_button("Delete", |ui| {
+        ui.menu_button(tl("Delete"), |ui| {
             item(ui, app, "Delete Rows", "table.deleteRow", json!({}));
             item(ui, app, "Delete Columns", "table.deleteColumn", json!({}));
             item(ui, app, "Delete Table", "table.deleteTable", json!({}));

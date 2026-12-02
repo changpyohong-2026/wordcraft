@@ -1,0 +1,890 @@
+# 한국어 (ko) interface catalog for WordCraft.
+# Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
+#   context  usually empty. `@plural`, `@id` and `@msg` mean something to the apps; any other
+#            word is a label that tells apart two meanings of the same English.
+#   escapes  \n  \t  \\  inside a column. `{name}` placeholders must appear in both columns (in any
+#            order), and a trailing "…" in one needs one in the other.
+#   @plural  English `one|other`; the translation lists this language's plural forms, `|`-separated.
+#   Lines starting with # and blank lines are ignored. A missing entry shows in English.
+#
+# Clean room: every entry was written from the plain meaning of the English text in ordinary
+# computing vocabulary. No other product's localisation, string table or translated UI was
+# consulted or copied; add entries the same way.
+#
+# WordCraft local/korean: rows selected for the strings this build looks up. Sources, in order of
+# precedence: local additions (written for this branch), storytold/craft-i18n locales/ko/wordcraft.tsv,
+# locales/ko/common.tsv. Regenerate with craft-korean/wordcraft/scripts/build_ko_tsv.py.
+
+	% of all commits	전체 커밋 중 %
+	(no suggestions)	(제안 없음)
+	1.5 Line Spacing	1.5줄 간격
+	A free, open-source word processor written from scratch in Rust.\nPart of the Crafting Apps from the ArtCraft team.	Rust로 처음부터 새로 만든 무료 오픈 소스 워드 프로세서입니다.\nArtCraft 팀의 Crafting Apps 제품군에 속합니다.
+	AaBbCcDd	AaBbCcDd
+	About	정보
+	About WordCraft	WordCraft 정보
+	Accept	수락
+	Accept All Changes	모든 변경 내용 수락
+	Accept This Change	이 변경 내용 수락
+	Accessibility	접근성
+	Add	추가
+	Add a comment	댓글 추가
+	Add a Table	표 추가
+	Add Space Before Paragraph	단락 앞에 간격 추가
+	Add Text	텍스트 추가
+	Add to Dictionary	사전에 추가
+	Add to Style Gallery	스타일 갤러리에 추가
+	Address	주소
+	Address Block	주소 블록
+	Address:	주소:
+	Address\nBlock	주소\n블록
+	Adjust	조정
+	Advanced	고급
+	After:	뒤쪽:
+	Agents	에이전트
+	Align	맞춤
+	Align Bottom Center	아래쪽 가운데 맞춤
+	Align Bottom Left	아래쪽 왼쪽 맞춤
+	Align Bottom Right	아래쪽 오른쪽 맞춤
+	Align Center	가운데 맞춤
+	Align Center Left	가운데 왼쪽 맞춤
+	Align Center Right	가운데 오른쪽 맞춤
+	Align Left	왼쪽 맞춤
+	Align Right	오른쪽 맞춤
+	Align Top Center	위쪽 가운데 맞춤
+	Align Top Left	위쪽 왼쪽 맞춤
+	Align Top Right	위쪽 오른쪽 맞춤
+	Alignment	맞춤
+	All Borders	모든 테두리
+	All Caps	모두 대문자
+	All caps	모두 대문자
+	All done. We made {n} replacements.	모두 완료되었습니다. {n}개 항목을 바꾸었습니다.
+	All Markup	모든 변경 내용
+	Alt Text	대체 텍스트
+	Apply Character Style	문자 스타일 적용
+	Apply Style	스타일 적용
+	Arrange	정렬
+	Arrange\nAll	모두\n정렬
+	Arrow	화살표
+	Artistic Effects	예술 효과
+	ASAP	신속 처리
+	Atelier	Atelier
+	Author	작성자
+	AutoCorrect Options	자동 고침 옵션
+	AutoFit	자동 맞춤
+	AutoFit Contents	내용에 맞게 자동 맞춤
+	AutoFit Window	창에 맞게 자동 맞춤
+	Automatic	자동
+	Automatic Table 1 (3 levels)	자동 목차 1(3수준)
+	Automatic Table 2 (2 levels)	자동 목차 2(2수준)
+	AutoSave	자동 저장
+	AutoSave documents that have been saved	저장된 문서 자동 저장
+	AutoSave saves every change to the file (needs a saved document)	자동 저장은 모든 변경 내용을 파일에 저장합니다(문서를 먼저 저장해야 함).
+	AutoText	상용구
+	Background	배경
+	Backspace	백스페이스
+	Banded Columns	줄무늬 열
+	Banded Rows	줄무늬 행
+	Before:	앞쪽:
+	Bibliography	참고 문헌
+	Binary assets added	추가된 바이너리 에셋
+	Binary assets removed	삭제된 바이너리 에셋
+	Blank	빈 문서
+	Blank (Three Columns)	빈 문서(3단)
+	Blank document	빈 문서
+	Blank Page	빈 페이지
+	Block\nAuthors	작성자\n차단
+	Body text in a short paragraph to show spacing.	간격을 보여 주기 위한 짧은 단락의 본문 텍스트입니다.
+	Bold	굵게
+	Bookmark	책갈피
+	Bookmark name:	책갈피 이름:
+	Border Painter	테두리 그리기
+	Border\nPainter	테두리\n그리기
+	Borders	테두리
+	Bottom Border	아래쪽 테두리
+	Bottom of Page	페이지 아래쪽
+	Bottom:	아래쪽:
+	Box	상자
+	Breaks	나누기
+	Bring Forward	앞으로 가져오기
+	Bullet Library	글머리 기호 라이브러리
+	Bullets	글머리 기호
+	Calendar	달력
+	can't split at the first row	첫 줄에서는 나눌 수 없습니다
+	Cancel	취소
+	Capitalize Each Word	각 단어의 첫 글자를 대문자로
+	Caption	캡션
+	Captions	캡션
+	Category	범주
+	Cell Margins	셀 여백
+	Cell Size	셀 크기
+	Cell\nMargins	셀\n여백
+	Center	가운데 맞춤
+	Change	변경
+	Change Case	대/소문자 바꾸기
+	Change List Level	목록 수준 변경
+	Change Picture	그림 변경
+	Change Shape	도형 변경
+	Changes	변경 내용
+	Character Position	문자 위치
+	Character Scale	문자 비율
+	Character Shading	문자 음영
+	Character Spacing	문자 간격
+	Characters (no spaces)	문자 수(공백 제외)
+	Characters (with spaces)	문자 수(공백 포함)
+	Chart	차트
+	Check Accessibility	접근성 검사
+	Check Compatibility	호환성 검사
+	Check for Errors	오류 검사
+	Check Spelling as You Type	입력할 때 맞춤법 검사
+	Check\nAccessibility	접근성\n검사
+	Citation Style	인용 스타일
+	Citations & Bibliography	인용 및 참고 문헌
+	City	도시
+	Clear	지우기
+	Clear All Formatting	모든 서식 지우기
+	Clipboard	클립보드
+	Close	닫기
+	Close Header and Footer	머리글/바닥글 닫기
+	Collapse Selection	선택 영역 축소
+	Color	색
+	Color:	색:
+	Colors	색
+	Column	열
+	Column Break	단 나누기
+	Columns	열
+	Combine	결합
+	Commands	명령
+	Comment	댓글
+	Comments	댓글
+	Comments Pane	댓글 창
+	Commits	커밋
+	Community\nDiscord	커뮤니티\nDiscord
+	Compact	간결하게
+	Company	회사
+	Compare	비교
+	Compress Pictures	그림 압축
+	CONFIDENTIAL	기밀
+	Continuous	연속
+	Contributors	기여자
+	Convert	변환
+	Convert Text to Table	텍스트를 표로 변환
+	Convert Text to Table…	텍스트를 표로 변환…
+	Convert to Text	텍스트로 변환
+	Copy	복사
+	Copy Formatting	서식 복사
+	Corrections	수정 사항
+	Country	국가/지역
+	Cover Page	표지
+	Craft	Craft
+	Create	만들기
+	Create a Style	스타일 만들기
+	Create an interactive outline of your document.\n\nIt's a great way to keep track of where you are or quickly move your content around.\n\nTo get started, go to the Home tab and apply Heading styles to the headings in your document.	문서의 대화형 개요를 만드세요.\n\n현재 위치를 파악하거나 내용을 빠르게 이동할 수 있습니다.\n\n시작하려면 홈 탭으로 이동해 문서의 제목에 제목 스타일을 적용하세요.
+	Create New Style	새 스타일 만들기
+	Crop	자르기
+	Cross-reference	상호 참조
+	Ctrl	Ctrl
+	Current Position	현재 위치
+	Current style: {name}	현재 스타일: {name}
+	Custom Margins…	사용자 지정 여백…
+	Custom Watermark	사용자 지정 워터마크
+	Custom Watermark…	사용자 지정 워터마크…
+	Customize Quick Access Toolbar	빠른 실행 도구 모음 사용자 지정
+	Cut	잘라내기
+	Dark Mode	어두운 모드
+	Dark mode	어두운 모드
+	Darkroom	Darkroom
+	Dashed	파선
+	Data	데이터
+	Date & Time	날짜 및 시간
+	Decrease Font Size	글꼴 크기 줄이기
+	Decrease Indent	들여쓰기 줄이기
+	Default	기본값
+	Define New Bullet	새 글머리 기호 정의
+	Define New Number Format	새 번호 서식 정의
+	Delete	삭제
+	Delete Cells	셀 삭제
+	Delete Columns	열 삭제
+	Delete Comment	댓글 삭제
+	Delete Next Word	다음 단어 삭제
+	Delete Previous Word	이전 단어 삭제
+	Delete Rows	행 삭제
+	Delete Style	스타일 삭제
+	Delete Table	표 삭제
+	Design	디자인
+	development build	개발 빌드
+	Diagonal	대각선
+	Diamond	마름모
+	Dictate	받아쓰기
+	Different First Page	첫 페이지 다르게 지정
+	Different Odd & Even Pages	홀수 페이지와 짝수 페이지 다르게 지정
+	Discord	Discord
+	Discord community	Discord 커뮤니티
+	Display	표시
+	Display for Review	검토용 표시
+	Display name	표시 이름
+	Distribute Columns	열 균등 분할
+	Distribute Rows	행 균등 분할
+	Distributed	균등 분할
+	DO NOT COPY	복사 금지
+	Do Not Show in TOC	목차에 표시 안 함
+	Do you want to save changes to "{name}"?	"{name}"의 변경 내용을 저장하시겠습니까?
+	Document End	문서 끝
+	Document Formatting	문서 서식
+	Document Property	문서 속성
+	Document Start	문서 시작
+	Document Text	문서 텍스트
+	Document Title	문서 제목
+	Document1	문서1
+	Documents you open will show up here.	열어 본 문서가 여기에 표시됩니다.
+	Don't Save	저장 안 함
+	Dot-dash	일점쇄선
+	Dotted	점선
+	Double	이중선
+	Double Spacing	두 줄 간격
+	Double Strikethrough	이중 취소선
+	Double Underline	이중 밑줄
+	Down	아래로
+	DRAFT	초안
+	Draft	초안
+	Draw	그리기
+	Drawing Tools	그리기 도구
+	Drawing\nCanvas	그리기\n캔버스
+	Drop Cap	문단 첫 글자 장식
+	Edit Footer	바닥글 편집
+	Edit Header	머리글 편집
+	Edit Recipient List	받는 사람 목록 편집
+	Edit\nRecipient List	받는 사람\n목록 편집
+	Edited	편집됨
+	Editing	편집
+	Editing header/footer	머리글/바닥글 편집
+	Editing — edit the document directly	편집 — 문서를 직접 편집합니다
+	Editor	편집기
+	Effects	효과
+	Emboss	양각
+	Encrypt with Password	암호로 암호화
+	English (United States)	영어(미국)
+	Engrave	음각
+	Enter	Enter
+	Enter page number:	페이지 번호 입력:
+	Envelope #10	봉투 #10
+	Envelope DL	봉투 DL
+	Envelopes	봉투
+	Equation	수식
+	Eraser	지우개
+	Even Page	짝수 페이지
+	Every command is available to scripts and AI agents: run `wordcraft-cli mcp` for an MCP server, or start the app with `--control <port>` for the JSON control channel.	모든 명령은 스크립트와 AI 에이전트에서 사용할 수 있습니다. MCP 서버를 실행하려면 `wordcraft-cli mcp`를 실행하거나, JSON 제어 채널을 사용하려면 앱을 `--control <port>`로 시작하세요.
+	Export	내보내기
+	Export a copy to share (PDF, Word document)	공유할 사본 내보내기(PDF, Word 문서)
+	Export Page as PNG	페이지를 PNG로 내보내기
+	Export PDF	PDF 내보내기
+	Exported {path}	{path} 내보냄
+	Extend Selection	선택 영역 확장
+	Field	필드
+	Figure	그림
+	File	파일
+	Find	찾기
+	Find and Replace	찾기 및 바꾸기
+	Find Next	다음 찾기
+	Find Previous	이전 찾기
+	Find Recipient	받는 사람 찾기
+	Find what:	찾을 내용:
+	Finish	마침
+	Finish & Merge	완료 및 병합
+	Finish &\nMerge	완료 및\n병합
+	First	첫 번째
+	First Column	첫 번째 열
+	First commit	첫 번째 커밋
+	First line:	첫 줄:
+	Fixed Column Width	고정 열 너비
+	Focus	집중
+	Font	글꼴
+	Font Color	글꼴 색
+	Font color:	글꼴 색:
+	Font Dialog	글꼴 대화 상자
+	Font Size	글꼴 크기
+	Font:	글꼴:
+	Fonts	글꼴
+	Font…	글꼴…
+	Footer	바닥글
+	Footnote and Endnote	각주 및 미주
+	Footnotes	각주
+	Format	서식
+	Format Page Numbers	페이지 번호 서식
+	Format Page Numbers…	페이지 번호 서식…
+	Format Painter	서식 복사
+	Formatting at Selection	선택 영역의 서식
+	Formula	수식
+	Gallery	Gallery
+	General	일반
+	getartcraft.com/apps/wordcraft	getartcraft.com/apps/wordcraft
+	Go To	이동
+	Go to	이동
+	Go To (⌘⌥G)	이동(⌘⌥G)
+	Good afternoon	좋은 오후입니다
+	Good evening	좋은 저녁입니다
+	Good morning	좋은 아침입니다
+	Grab bag	모음
+	Greeting Line	인사말
+	Greeting\nLine	인사말\n줄
+	Gridlines	눈금선
+	Group	그룹
+	Grow Font 1 Point	글꼴 크기 1포인트 키우기
+	Hanging Indent	내어쓰기
+	Header	머리글
+	Header & Footer	머리글 및 바닥글
+	Header Row	머리글 행
+	Header/Footer Position	머리글/바닥글 위치
+	Heading 1	제목 1
+	Heading 2	제목 2
+	Heading 3	제목 3
+	Headings	제목
+	Heart	하트
+	Help	도움말
+	Hidden	숨김
+	Highlight Merge Fields	병합 필드 강조 표시
+	Highlight\nMerge Fields	병합 필드\n강조 표시
+	Highlighter	형광펜
+	Home	홈
+	Horizontal	가로
+	Horizontal Line	가로줄
+	Hyperlink	하이퍼링크
+	Hyphenation	하이픈 넣기
+	Icons	아이콘
+	Ignore All	모두 무시
+	Illustrations	일러스트레이션
+	Immersive	몰입형
+	Immersive Reader	몰입형 리더
+	Immersive\nReader	몰입형\n리더
+	Increase Font Size	글꼴 크기 키우기
+	Increase Indent	들여쓰기 늘리기
+	Indent	들여쓰기
+	Indentation	들여쓰기
+	Indents	들여쓰기
+	Index	색인
+	Info	정보
+	Ink to\nMath	잉크를\n수식으로
+	Ink to\nShape	잉크를\n도형으로
+	Ink\nReplay	잉크\n재생
+	Insert	삽입
+	Insert Above	위에 삽입
+	Insert Below	아래에 삽입
+	Insert Caption	캡션 삽입
+	Insert Citation	인용 삽입
+	Insert Columns to the Left	왼쪽에 열 삽입
+	Insert Columns to the Right	오른쪽에 열 삽입
+	Insert Endnote	미주 삽입
+	Insert Footnote	각주 삽입
+	Insert Hyperlink	하이퍼링크 삽입
+	Insert Index	색인 삽입
+	Insert Left	왼쪽에 삽입
+	Insert Merge Field	병합 필드 삽입
+	Insert Merge\nField	병합 필드\n삽입
+	Insert Right	오른쪽에 삽입
+	Insert Rows Above	위에 행 삽입
+	Insert Rows Below	아래에 행 삽입
+	Insert Shapes	도형 삽입
+	Insert Table	표 삽입
+	Insert Table of Authorities	판례 인용 목차 삽입
+	Insert Table of Figures	그림 목차 삽입
+	Insert Table…	표 삽입…
+	Insert\nAbove	위에\n삽입
+	Insert\nCaption	캡션\n삽입
+	Insert\nCitation	인용\n삽입
+	Insert\nFootnote	각주\n삽입
+	Inside Borders	안쪽 테두리
+	Inspect Document	문서 검사
+	Interface language:	인터페이스 언어:
+	Italic	기울임꼴
+	Join the ArtCraft community on Discord	Discord에서 ArtCraft 커뮤니티에 참여하세요
+	Join us on Discord: discord.gg/artcraft	Discord에서 함께하세요: discord.gg/artcraft
+	Justify	양쪽 맞춤
+	Keep Lines Together	현재 단락의 모든 줄을 한 페이지에 유지
+	Keep lines together	현재 단락의 모든 줄을 한 페이지에 유지
+	Keep Text Only	텍스트만 유지
+	Keep with Next	다음 단락과 함께 유지
+	Keep with next	다음 단락과 함께 유지
+	Keywords	키워드
+	Labels	레이블
+	Landscape	가로
+	Language	언어
+	Lasso	올가미
+	Last	마지막
+	Last Column	마지막 열
+	Last commit	최근 커밋
+	Layout	레이아웃
+	Layout Summary	레이아웃 요약
+	Left	왼쪽
+	Left Border	왼쪽 테두리
+	Left:	왼쪽:
+	Letter	레터
+	Level {l}	수준 {l}
+	Line	선
+	Line and Page Breaks	줄 및 페이지 나누기
+	Line and Paragraph Spacing	줄 및 단락 간격
+	Line Break	줄 바꿈
+	Line delta	줄 간격 변경량
+	Line End	줄 끝
+	Line Numbers	줄 번호
+	Line Spacing	줄 간격
+	Line Spacing Options…	줄 간격 옵션…
+	Line spacing:	줄 간격:
+	Line Start	줄 시작
+	Lines	줄
+	Lines +/−	줄 +/−
+	Lines added	추가된 줄
+	Lines deleted	삭제된 줄
+	Link	링크
+	Link to Previous	이전 머리글/바닥글과 연결
+	Links	링크
+	Link…	링크…
+	Location	위치
+	lowercase	소문자
+	Macros	매크로
+	Mailings	편지
+	Manage Sources	출처 관리
+	Many pages	여러 페이지
+	Margins	여백
+	Mark Citation	인용 표시
+	Mark Entry	항목 표시
+	Mark\nCitation	인용\n표시
+	Mark\nEntry	항목\n표시
+	Markdown (*.md)	Markdown (*.md)
+	Match case	대/소문자 구분
+	Match Fields	필드 일치
+	Match {i} of {n}	{n}개 중 {i}번째 일치 항목
+	Matrix	행렬
+	Merge	병합
+	Merge Cells	셀 병합
+	Merge Formatting	서식 병합
+	Merged PRs	병합된 PR
+	Mirrored	좌우 대칭
+	MIT OR Apache-2.0. Copyright (c) 2026 ArtCraft Team and the WordCraft contributors.	MIT OR Apache-2.0. Copyright (c) 2026 ArtCraft Team and the WordCraft contributors.
+	Model	모델
+	Models	모델
+	Moderate	보통
+	Modify Style	스타일 수정
+	Modify…	수정…
+	Mono	모노
+	Multilevel List	다단계 목록
+	Multiple Pages	여러 페이지
+	Name	이름
+	Name (A–Z)	이름순(A–Z)
+	Name:	이름:
+	Narrow  0.5" all	좁게  모두 0.5"
+	Navigation	탐색
+	Navigation Pane	탐색 창
+	New	새로 만들기
+	New Comment	새 댓글
+	New from Template	템플릿에서 새로 만들기
+	New Paragraph	새 단락
+	New Style…	새 스타일…
+	New Window	새 창
+	New\nComment	새\n댓글
+	New\nWindow	새\n창
+	Next	다음
+	Next Change	다음 변경 내용
+	Next Comment	다음 댓글
+	Next Footnote	다음 각주
+	Next Page	다음 페이지
+	Next Record	다음 레코드
+	Next Section	다음 구역
+	No Border	테두리 없음
+	No Color	색 없음
+	No contributor data was built into this copy.	이 빌드에는 기여자 정보가 포함되지 않았습니다.
+	No Markup	변경 내용 표시 안 함
+	No model credits were built into this copy.	이 빌드에는 모델 크레딧이 포함되지 않았습니다.
+	No Paragraph Space	단락 간격 없음
+	Nonbreaking Hyphen	줄 바꿈하지 않는 하이픈
+	Nonbreaking Space	줄 바꿈하지 않는 공백
+	None	없음
+	Normal	기본
+	Normal  1" all	보통  모두 1"
+	Normal Style	표준 스타일
+	Not available right now	현재 사용할 수 없음
+	Not saved	저장되지 않음
+	Not saved yet	아직 저장되지 않음
+	nothing is selected	선택한 항목이 없습니다
+	Number of columns:	열 수:
+	Number of rows:	행 수:
+	Numbering	번호 매기기
+	Object	개체
+	Odd Page	홀수 페이지
+	Office	사무실
+	Office 2003 Default	Office 2003 기본값
+	OK	확인
+	One	하나
+	One Page	한 페이지
+	Open	열기
+	OpenDocument Text (*.odt)	OpenDocument Text (*.odt)
+	Optional Hyphen	임의 하이픈
+	Options	옵션
+	Orientation	방향
+	Outline	개요
+	Outline Level	개요 수준
+	Outside Borders	바깥쪽 테두리
+	Oval	타원
+	Page	페이지
+	Page Background	페이지 배경
+	Page Borders	페이지 테두리
+	Page Break	페이지 나누기
+	Page Break Before	앞에서 페이지 나누기
+	Page break before	앞에서 페이지 나누기
+	Page Breaks	페이지 나누기
+	Page Color	페이지 색
+	Page Down	Page Down
+	Page image (*.png)	페이지 이미지 (*.png)
+	Page Movement	페이지 이동
+	Page Number	페이지 번호
+	Page Setup	페이지 설정
+	Page Up	Page Up
+	Page Width	페이지 너비
+	Page width	페이지 너비
+	Page X of Y	전체 X/Y페이지
+	Page {n}	{n}페이지
+	Page {page} of {pages}	전체 {pages}페이지 중 {page}페이지
+	Page\nBorders	페이지\n테두리
+	Page\nColor	페이지\n색
+	Page\nNumber	페이지\n번호
+	Pages	페이지
+	Paragraph	단락
+	Paragraph Details	단락 세부 정보
+	Paragraph Down	단락 아래로
+	Paragraph Settings	단락 설정
+	Paragraph Spacing	단락 간격
+	Paragraph Up	단락 위로
+	Paragraphs	단락
+	Paragraph…	단락…
+	Paste	붙여넣기
+	Paste (⌘V)	붙여넣기(⌘V)
+	Paste Formatting	서식 붙여넣기
+	Paste: Keep Text Only	붙여넣기: 텍스트만 유지
+	Paste: Merge Formatting	붙여넣기: 서식 병합
+	PDF document (*.pdf)	PDF 문서 (*.pdf)
+	Pen	펜
+	Pencil	연필
+	Pens	펜
+	Picture Border	그림 테두리
+	Picture Format	그림 서식
+	Picture Styles	그림 스타일
+	Pictures	그림
+	Plain text (*.txt)	일반 텍스트 (*.txt)
+	Portrait	세로
+	Position	위치
+	Preview Results	결과 미리 보기
+	Preview\nResults	결과\n미리 보기
+	Previous	이전
+	Previous Change	이전 변경 내용
+	Previous Comment	이전 댓글
+	Previous Record	이전 레코드
+	Previous Section	이전 구역
+	Print	인쇄
+	Print Layout	인쇄 레이아웃
+	Print\nLayout	인쇄\n레이아웃
+	Proofing	교정
+	Proofing Issues	교정 문제
+	Properties	속성
+	Protect	보호
+	Protect Document	문서 보호
+	PRs	PR
+	Quick Access Toolbar	빠른 실행 도구 모음
+	Quick Parts	빠른 문서 요소
+	Quick Tables	빠른 표
+	Quote	인용
+	Read Aloud	소리 내어 읽기
+	Read Mode	읽기 모드
+	Read\nAloud	소리 내어\n읽기
+	Read\nMode	읽기\n모드
+	Real name	실명
+	Recent	최근 항목
+	Record Macro	매크로 기록
+	Recover Unsaved Documents	저장하지 않은 문서 복구
+	Rectangle	직사각형
+	Redo	다시 실행
+	Reduce Hanging Indent	내어쓰기 줄이기
+	References	참조
+	Reject	거부
+	Reject All Changes	모든 변경 내용 거부
+	Reject Change	변경 내용 거부
+	Relaxed	여유 있게
+	Remove Background	배경 제거
+	Remove Footer	바닥글 제거
+	Remove Header	머리글 제거
+	Remove Hyperlink	하이퍼링크 제거
+	Remove Space After Paragraph	단락 뒤 간격 제거
+	Remove Table of Contents	목차 제거
+	Remove Watermark	워터마크 제거
+	Repeat	반복
+	Repeat Header Rows	머리글 행 반복
+	Replace	바꾸기
+	Replace All	모두 바꾸기
+	Replace Document Text	문서 텍스트 바꾸기
+	Replace with:	바꿀 내용:
+	Replay	다시 재생
+	Reply	답글
+	Report	보고서
+	Research	리서치
+	Researcher	리서치 도구
+	Researcher needs an online service; WordCraft keeps your documents offline.	조사 도우미는 온라인 서비스가 필요합니다. WordCraft 는 문서를 오프라인으로 보관합니다.
+	Reset Picture	그림 재설정
+	Resolve	해결
+	Resolved	해결됨
+	Restart at 1	1부터 다시 시작
+	Restart Each Page	각 페이지에서 다시 시작
+	Restart Each Section	각 구역에서 다시 시작
+	Restrict Editing	편집 제한
+	Restrict\nEditing	편집\n제한
+	Results	결과
+	Reverse the order	순서 반전
+	Review	검토
+	Reviewing	검토 중
+	Reviewing Pane	검토 창
+	Reviewing — edits become suggestions	검토 중 — 편집 내용이 제안으로 바뀝니다
+	Rich Text Format (*.rtf)	서식 있는 텍스트 형식 (*.rtf)
+	Right	오른쪽
+	Right Border	오른쪽 테두리
+	Right-to-Left Text Direction	오른쪽에서 왼쪽 텍스트 방향
+	Right:	오른쪽:
+	Rotate	회전
+	Rounded Rectangle	둥근 사각형
+	Rows & Columns	행 및 열
+	Ruler	눈금자
+	Rules	규칙
+	Résumé	이력서
+	SAMPLE	견본
+	Save	저장
+	Save a copy in another format. Printing goes through a PDF you can print from any viewer.	다른 형식으로 사본을 저장합니다. 인쇄하려면 PDF로 저장한 뒤 원하는 뷰어에서 인쇄할 수 있습니다.
+	Save As	다른 이름으로 저장
+	Save as Template	템플릿으로 저장
+	Saved	저장됨
+	Search Commands	명령 검색
+	Search commands and help	명령 및 도움말 검색
+	Search document	문서 검색
+	Section Breaks	구역 나누기
+	Section Properties	구역 속성
+	Sections	구역
+	Select	선택
+	select a picture first	먼저 그림을 선택하세요
+	select a picture or shape first	먼저 그림이나 도형을 선택하세요
+	select a shape first	먼저 도형을 선택하세요
+	Select All	모두 선택
+	Select Cell	셀 선택
+	Select Line	줄 선택
+	Select Objects	개체 선택
+	Select Paragraph	단락 선택
+	Select Range	범위 선택
+	Select Recipients	받는 사람 선택
+	select recipients first	먼저 받는 사람을 선택하세요
+	Select Row	행 선택
+	Select Sentence	문장 선택
+	Select Table	표 선택
+	Select Text	텍스트 선택
+	Select Text with Similar Formatting	서식이 비슷한 텍스트 선택
+	select two or more cells to merge	합칠 칸을 둘 이상 고르세요
+	Select Word	단어 선택
+	Select\nRecipients	받는 사람\n선택
+	Selection	선택 영역
+	Selection Pane	선택 창
+	Send Backward	뒤로 보내기
+	Sentence case.	문장식 대소문자.
+	Set as Default	기본값으로 설정
+	Set Caret	커서 설정
+	Set Character Formatting	문자 서식 설정
+	Set Numbering Value	번호 값 설정
+	Set Paragraph Formatting	단락 서식 설정
+	Shading	음영
+	Shadow	그림자
+	Shape Fill	도형 채우기
+	Shape Format	도형 서식
+	Shape Outline	도형 윤곽선
+	Shape Styles	도형 스타일
+	Shapes	도형
+	Share	공유
+	Shift+Tab	Shift+Tab
+	Show	표시
+	Show all formatting marks	모든 서식 기호 표시
+	Show Comments	메모 표시
+	Show Markup	변경 내용 표시
+	Show Notes	메모 표시
+	Show rulers	눈금자 표시
+	Show the community button in the title bar	제목 표시줄에 커뮤니티 단추 표시
+	Show/Hide ¶	¶ 표시/숨기기
+	Show\nComments	메모\n표시
+	Shrink Font 1 Point	글꼴 크기 1포인트 줄이기
+	Side to Side	페이지 나란히
+	Side\nto Side	페이지\n나란히
+	Signature Line	서명란
+	Single	한 줄
+	Single Spacing	한 줄 간격
+	Size	크기
+	Size:	크기:
+	Sketchbook	Sketchbook
+	Small Caps	작은 대문자
+	Small caps	작은 대문자
+	SmartArt	SmartArt
+	Sort	정렬
+	Source	소스
+	Source code: github.com/storytold/wordcraft	소스 코드: github.com/storytold/wordcraft
+	Space	공백
+	Space before/after:	앞/뒤 간격:
+	Spacing	간격
+	Spacing (pt):	간격 (pt):
+	Speech	음성
+	Spelling & Grammar	맞춤법 및 문법
+	Spelling &\nGrammar	맞춤법 및\n문법
+	Spelling Suggestions	맞춤법 제안
+	Split	나누기
+	Split Cells	셀 나누기
+	Split Table	표 나누기
+	Spreadsheet Table	스프레드시트 표
+	Standard Colors	표준 색
+	Star	별
+	Start Mail Merge	편지 병합 시작
+	Start Mail\nMerge	편지 병합\n시작
+	State	주/도
+	Statistics	통계
+	Status Bar	상태 표시줄
+	Strikethrough	취소선
+	Studio	Studio
+	Studio cover	스튜디오 표지
+	Studio handbook (sample)	스튜디오 핸드북 (샘플)
+	Style	스타일
+	Style based on:	기준 스타일:
+	Style Set	스타일 모음
+	Style set: {name}	스타일 세트: {name}
+	Style: APA	스타일: APA
+	Styles	스타일
+	Styles Pane	스타일 창
+	Subject	주제
+	Subscript	아래 첨자
+	Subtitle	부제
+	Summary	요약
+	Superscript	위 첨자
+	Switch Modes	모드 전환
+	Switch\nModes	모드\n전환
+	Symbol	기호
+	Symbols	기호
+	Synonyms	유의어
+	Tab	탭
+	Table	표
+	Table Column Width	표 열 너비
+	Table Design	표 디자인
+	Table Layout	표 레이아웃
+	Table of Authorities	인용 목차
+	Table of Contents	목차
+	Table of\nContents	목차
+	Table Properties	표 속성
+	Table Row Height	표 행 높이
+	Table Style Options	표 스타일 옵션
+	Table Styles	표 스타일
+	Tables	표
+	Tabs	탭
+	Tabular List	표 형식 목록
+	Text	텍스트
+	Text Box	텍스트 상자
+	Text Direction	텍스트 방향
+	Text Effects	텍스트 효과
+	Text Effects and Typography	텍스트 효과 및 타이포그래피
+	Text from File	파일에서 텍스트 가져오기
+	Text Highlight Color	텍스트 강조 색
+	Text to display:	표시할 텍스트:
+	Text Wrapping	텍스트 배치
+	Text:	텍스트:
+	Text\nBox	텍스트\n상자
+	Text\nDirection	텍스트\n방향
+	the cursor isn't in a table	커서가 표 안에 있지 않습니다
+	The new style takes the formatting of the current paragraph.	새 스타일은 현재 단락의 서식을 사용합니다.
+	The spelling and grammar check is complete.	맞춤법 및 문법 검사가 완료되었습니다.
+	Theme Colors	테마 색
+	Theme Fonts	테마 글꼴
+	Theme List	테마 목록
+	Themes	테마
+	Thesaurus	유의어 사전
+	These settings will be used for new documents.	이 설정은 새 문서에 쓰입니다.
+	Thick	굵게
+	Three	세 개
+	Tight	좁게
+	Title	제목
+	tOGGLE cASE	대/소문자 전환
+	Top Border	위쪽 테두리
+	Top of Page	페이지 위쪽
+	Top:	위쪽:
+	Total Row	요약 행
+	Track Changes	변경 내용 추적
+	Track Changes: On	변경 내용 추적: 켬
+	Track\nChanges	변경 내용\n추적
+	Track\nChanges ✓	변경 내용\n추적 ✓
+	Tracking	추적
+	Translate	번역
+	Transparency	투명도
+	Triangle	삼각형
+	Two	2단
+	Type a command, e.g. "insert table"	명령 입력 (예: "insert table")
+	Type Text	텍스트 입력
+	Typing	입력
+	Underline	밑줄
+	Underline Words Only	단어에만 밑줄
+	Undo	실행 취소
+	Undo {action}	{action} 실행 취소
+	Up	위쪽
+	Update Field	필드 업데이트
+	Update Index	색인 업데이트
+	Update Style to Match Selection	선택 영역에 맞게 스타일 업데이트
+	Update Table	표 업데이트
+	Update Table of Figures	그림 목차 업데이트
+	Update to Match	선택 영역에 맞게 업데이트
+	Update to Match Selection	선택 영역에 맞게 업데이트
+	UPPERCASE	대문자
+	URGENT	긴급
+	Use system setting ({lang})	시스템 설정 사용({lang})
+	User Name	사용자 이름
+	User name:	사용자 이름:
+	Username	사용자 이름
+	Version	버전
+	Version History	버전 기록
+	Version {version} ({build})	버전 {version} ({build})
+	Vertical	세로
+	Vertical Alignment	세로 맞춤
+	View	보기
+	View Gridlines	눈금선 표시
+	View State	보기 상태
+	Views	보기
+	Voice	음성
+	Watermark	워터마크
+	Wave	물결
+	Web Layout	웹 레이아웃
+	Web page (*.html)	웹 페이지 (*.html)
+	Web\nLayout	웹\n레이아웃
+	Whole page	전체 페이지
+	Whole words	단어 단위
+	Wide	넓게
+	Widow/Orphan Control	고아 줄 및 과부 줄 제어
+	Widow/Orphan control	고아 줄 및 과부 줄 제어
+	Wildcards (regex)	와일드카드 (정규식)
+	Window	창
+	Word Count	단어 수
+	Word document (*.docx)	Word 문서 (*.docx)
+	Word Left	이전 단어로 이동
+	Word Right	다음 단어로 이동
+	WordArt	WordArt
+	WordCraft	WordCraft
+	Words	단어
+	Words only	단어만
+	Wrap Text	텍스트 줄 바꿈
+	Wrap\nText	텍스트 줄\n바꿈
+	Write & Insert Fields	필드 작성 및 삽입
+	X	X
+	Y	Y
+	Your changes will be lost if you don't save them.	저장하지 않으면 변경 내용이 사라집니다.
+	Zoom	확대/축소
+	Zoom In	확대
+	Zoom Out	축소
+	{cols}x{rows} Table	{cols}x{rows} 표
+	{key}+Click to follow link	{key}+클릭하여 링크 열기
+	{n} words	{n}단어
+	{sel} of {n} words	{n}단어 중 {sel}단어
+	{title} settings	{title} 설정
+	−Bin	−Bin
+	✓ None	✓ 없음
+	➕ New comment	➕ 새 메모
+	📂  Browse…	📂  찾아보기…
+@msg	Exported {path}	{path}(으)로 내보냄
