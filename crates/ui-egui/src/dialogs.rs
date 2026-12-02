@@ -102,6 +102,8 @@ pub enum Dialog {
     About {
         tab: u8,
     },
+    /// Asked when the window is closed with unsaved changes.
+    SaveChanges,
 }
 
 impl Dialog {
@@ -123,6 +125,7 @@ impl Dialog {
             Dialog::ModifyStyle { .. } => "modifyStyle",
             Dialog::Commands { .. } => "commands",
             Dialog::About { .. } => "about",
+            Dialog::SaveChanges => "saveChanges",
         }
     }
 
@@ -287,6 +290,7 @@ pub fn show(app: &mut WordApp, ctx: &egui::Context) {
         Dialog::ModifyStyle { .. } => "Modify Style",
         Dialog::Commands { .. } => "Search Commands",
         Dialog::About { .. } => "About WordCraft",
+        Dialog::SaveChanges => "WordCraft",
     };
     egui::Window::new(title).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, vec2(0.0, -40.0)).open(&mut open).show(
         ctx,
@@ -560,6 +564,33 @@ fn body(app: &mut WordApp, ui: &mut Ui, d: &mut Dialog) -> bool {
                 let _ = app.run("insert.bookmark", json!({"name": name}));
             }
             ok || cancel
+        }
+        Dialog::SaveChanges => {
+            ui.label(egui::RichText::new(format!("Do you want to save changes to \"{}\"?", app.title_stem())).font(semibold(13.5)));
+            ui.label("Your changes will be lost if you don't save them.");
+            ui.add_space(8.0);
+            let (mut save, mut discard, mut cancel) = (false, false, false);
+            ui.horizontal(|ui| {
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    cancel = ui.button("Cancel").clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape));
+                    discard = ui.button("Don't Save").clicked();
+                    let sb = ui.add(egui::Button::new(egui::RichText::new("Save").color(egui::Color32::WHITE)).fill(crate::theme::APP_COLOR));
+                    save = sb.clicked() || ui.input(|i| i.key_pressed(egui::Key::Enter));
+                });
+            });
+            if save {
+                // Untitled documents go through the Save As picker; cancelling it keeps the window open.
+                let _ = app.run("file.save", json!({}));
+                if app.session.dirty {
+                    return false;
+                }
+            }
+            if save || discard {
+                app.close_confirmed = true;
+                app.quit_requested = true;
+                return true;
+            }
+            cancel
         }
         Dialog::WordCount { stats } => {
             egui::Grid::new("wc").num_columns(2).spacing(vec2(30.0, 6.0)).show(ui, |ui| {

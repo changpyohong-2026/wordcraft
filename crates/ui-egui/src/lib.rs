@@ -93,6 +93,8 @@ pub struct WordApp {
     applied_dark: Option<bool>,
     pub frame_ms: f64,
     pub quit_requested: bool,
+    /// Set once the user chose Save / Don't Save, so the next close request goes through.
+    pub close_confirmed: bool,
     pub autosave: bool,
     pub word_count: (u64, usize),
     last_autosave: f64,
@@ -119,6 +121,7 @@ impl WordApp {
             applied_dark: None,
             frame_ms: 0.0,
             quit_requested: false,
+            close_confirmed: false,
             autosave: true,
             word_count: (0, 0),
             last_autosave: 0.0,
@@ -309,6 +312,12 @@ impl WordApp {
         }
         self.drain_control(ctx);
         self.drain_inbox();
+        // Closing with unsaved changes (window close button, File › Close, Ctrl+W): ask first.
+        if ctx.input(|i| i.viewport().close_requested()) && self.session.dirty && !self.close_confirmed {
+            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            self.ui.backstage = false;
+            self.dialog = Some(dialogs::Dialog::SaveChanges);
+        }
         // AutoSave: write a saved document a couple of seconds after the last change.
         let now = now_ms();
         if self.autosave

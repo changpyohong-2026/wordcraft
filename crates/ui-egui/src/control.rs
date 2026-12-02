@@ -205,6 +205,8 @@ pub fn handle(app: &mut WordApp, ctx: &egui::Context, req: &ControlRequest) -> O
             ok(json!({}))
         }
         "app.quit" => {
+            // The control API quits without the unsaved-changes prompt.
+            app.close_confirmed = true;
             app.quit_requested = true;
             ok(json!({}))
         }
