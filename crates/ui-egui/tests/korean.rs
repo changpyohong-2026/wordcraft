@@ -57,6 +57,13 @@ fn ime_enabled(h: &egui_kittest::Harness<'_, WordApp>) -> bool {
     h.output().platform_output.ime.is_some()
 }
 
+/// IME output present and not asking the backend to interrupt the composition (egui-winit turns
+/// an interrupt into `set_ime_allowed(false)` + `(true)`, which on X11 recreates the XIM context:
+/// winit 0.30.13 `platform_impl/linux/x11/ime/mod.rs` `set_ime_allowed`).
+fn ime_steady(h: &egui_kittest::Harness<'_, WordApp>) -> bool {
+    h.output().platform_output.ime.as_ref().is_some_and(|i| !i.should_interrupt_composition)
+}
+
 #[test]
 fn interface_fonts_draw_hangul() {
     let h = harness();
@@ -117,7 +124,7 @@ fn hangul_composition_in_the_canvas() {
     h.step();
     assert_eq!(body(&h), "한글 ");
     assert!(h.state().canvas.focused, "Space must not take the keyboard from the canvas");
-    assert!(ime_enabled(&h), "Space must not turn the IME off");
+    assert!(ime_steady(&h), "Space must not turn the IME off or interrupt it");
 
     // 가나 (r k s k): 가 → 간 → the ㄴ moves on to the next syllable: commit 가, compose 나.
     // All of it in one frame, as when keys come in faster than frames.
@@ -135,7 +142,7 @@ fn hangul_composition_in_the_canvas() {
     h.step();
     assert_eq!(body(&h), "한글 가나\n");
     assert!(h.state().canvas.focused, "Enter must not take the keyboard from the canvas");
-    assert!(ime_enabled(&h));
+    assert!(ime_steady(&h), "Enter must not turn the IME off or interrupt it");
 
     // A key arriving while winit still thinks a composition is open comes as a `Commit` of its
     // text: a line break must split the paragraph, not insert a control character.
@@ -150,8 +157,13 @@ fn hangul_composition_in_the_canvas() {
     assert_eq!(body(&h), "한글 가나\n다\n");
     for _ in 0..5 {
         h.step();
-        assert!(ime_enabled(&h), "IME stays on across idle frames");
+        assert!(ime_steady(&h), "IME stays on, uninterrupted, across idle frames");
     }
+    // Closing a dialog or Backstage sets `want_focus`; with the canvas already focused that must
+    // not interrupt the input method.
+    h.state_mut().canvas.want_focus = true;
+    h.step();
+    assert!(ime_steady(&h), "want_focus on a focused canvas must not interrupt the IME");
 }
 
 #[test]
@@ -184,7 +196,7 @@ fn hangul_composition_in_a_text_field() {
     assert_eq!(body(&h), "");
     for _ in 0..3 {
         h.step();
-        assert!(ime_enabled(&h));
+        assert!(ime_steady(&h), "the focused search box must not interrupt the IME every frame");
     }
 }
 
